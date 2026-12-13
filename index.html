@@ -143,18 +143,14 @@ document.getElementById('leadForm').addEventListener('submit',async e=>{
  if(!form.reportValidity())return;
  const status=document.getElementById('formStatus');
  const button=document.getElementById('submitLead');
- const payload=Object.fromEntries(new FormData(form).entries());
- payload._subject='Nova solicitação de orçamento | ZEVRON';
- payload._cc=payload.email;
- payload._template='table';
- payload._replyto=payload.email;
+ const payload=new URLSearchParams(new FormData(form));
 
- button.disabled=true;button.textContent='Enviando...';status.textContent='Enviando sua solicitação para a ZEVRON e uma cópia para seu e-mail...';
+ button.disabled=true;button.textContent='Enviando...';status.textContent='Encaminhando sua solicitação...';
  try{
-  await fetch('https://script.google.com/macros/s/AKfycbyOgs4rdf6mKofgL99V9xU06e-nUz_d2zi7VP2txfcbM0_7Cex3x5bhB-A5GK1KYX-s/exec',{method:'POST',mode:'no-cors',body:payload});
-  status.textContent='Solicitação enviada. Os campos foram limpos.';
+  await fetch('https://script.google.com/macros/s/AKfycbyOgs4rdf6mKofgL99V9xU06e-nUz_d2zi7VP2txfcbM0_7Cex3x5bhB-A5GK1KYX-s/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:payload.toString()});
+  status.textContent='Solicitação encaminhada. Confira seu e-mail para verificar a confirmação. Se ela não chegar, fale pelo WhatsApp (11) 95862-3469.';
   form.reset();cepStatus.textContent='';
- }catch(error){status.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Você pode tentar novamente ou falar pelo WhatsApp (11) 95862-3469.';}
+ }catch(error){status.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Tente novamente ou fale pelo WhatsApp (11) 95862-3469.';}
  finally{button.disabled=false;button.textContent='Enviar solicitação ↗';}
 });
 </script>
