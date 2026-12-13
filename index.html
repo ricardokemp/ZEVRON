@@ -76,7 +76,7 @@ document.querySelectorAll('.industry[role="button"]').forEach(card=>{const toggl
 <div class="field"><label for="prazo">Prazo desejado</label><select id="prazo" name="Prazo"><option>Sem urgência definida</option><option>Até 7 dias</option><option>De 1 a 4 semanas</option><option>Mais de 1 mês</option></select></div>
 <div class="field full"><label for="mensagem">Conte sobre o projeto</label><textarea id="mensagem" name="Descrição" required placeholder="Objetivo, área aproximada, condições do local e entregáveis desejados..."></textarea></div>
 <p class="form-note">Ao enviar, sua solicitação será encaminhada por e-mail à ZEVRON e uma cópia será enviada ao endereço informado. O endereço é preenchido pela consulta de CEP dos Correios via ViaCEP. Evite inserir dados pessoais sensíveis. O envio é processado pelo serviço FormSubmit.</p>
-<div class="form-actions"><button class="btn" id="submitLead" type="submit">Enviar solicitação ↗</button><button class="btn dark-outline" type="button" id="copyRequest">Copiar dados</button></div>
+<div class="form-actions"><button class="btn" id="submitLead" type="submit">Enviar solicitação ↗</button></div>
 <div id="cepStatus" class="form-note" role="status" aria-live="polite"></div><div id="formStatus" role="status" aria-live="polite"></div></form></div></section>
 </main>
 <a class="whatsapp-float" href="https://wa.me/5511958623469?text=Ol%C3%A1%2C%20quero%20conhecer%20os%20servi%C3%A7os%20da%20ZEVRON." target="_blank" rel="noopener" aria-label="Conversar com a ZEVRON pelo WhatsApp">Fale com a ZEVRON ↗</a>
@@ -114,8 +114,6 @@ document.querySelectorAll('[data-project-select]').forEach(button=>button.addEve
   document.getElementById('contato').scrollIntoView({behavior:'smooth'});
   window.setTimeout(()=>select.focus({preventScroll:true}),450);
 }));
-let requestText='';
-function buildRequest(){const f=document.getElementById('leadForm');const data=new FormData(f);requestText='SOLICITAÇÃO DE ORÇAMENTO | ZEVRON\\n\\n'+[...data.entries()].filter(([k])=>k!=='_cc'&&k!=='_subject'&&k!=='_template').map(([k,v])=>k+': '+v).join('\\n');return requestText;}
 const cepInput=document.getElementById('cep');
 const cepStatus=document.getElementById('cepStatus');
 let cepTimer;
@@ -162,6 +160,5 @@ document.getElementById('leadForm').addEventListener('submit',async e=>{
  }catch(error){status.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Você pode tentar novamente ou falar pelo WhatsApp (11) 95862-3469.';}
  finally{button.disabled=false;button.textContent='Enviar solicitação ↗';}
 });
-document.getElementById('copyRequest').addEventListener('click',async()=>{const status=document.getElementById('formStatus');buildRequest();try{await navigator.clipboard.writeText(requestText);status.textContent='Dados da solicitação copiados.';}catch(err){status.textContent='Não foi possível acessar a área de transferência neste navegador.';}});
 </script>
 </body></html>
