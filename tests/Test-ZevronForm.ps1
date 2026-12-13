@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$webAppUrl = 'https://script.google.com/macros/s/AKfycbzUvKohblU6kTDpRQgHvtc4j5qRnQSV-sL04aCcWoo_d2QoQia874Chlfyay4jLxHBv/exec'
+$webAppUrl = 'https://script.google.com/macros/s/AKfycbwn5jvnA2H6MeSwyWxE29dNgxewA-Bao6uhqXbJ5g2EIoCwTqTVfVTUxY0Wjyr-nV-q/exec'
 
 if (-not $ConfirmSend) {
     throw "Este teste envia dois e-mails reais: um aviso administrativo e uma confirmação para o endereço informado. Revise o endereço e execute novamente com -ConfirmSend para autorizar."
