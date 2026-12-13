@@ -60,7 +60,24 @@ document.querySelectorAll('.industry[role="button"]').forEach(card=>{const toggl
 <details><summary>Como recebo o material captado?</summary><p>Formato, resolução, organização e prazo de entrega são definidos na proposta, de acordo com a necessidade do cliente.</p></details>
 </div></div></section>
 <section class="contact" id="contato"><div class="wrap contact-grid"><div class="contact-copy"><div class="eyebrow">Vamos conversar</div><h2>Seu projeto<br>começa aqui.</h2><p>Conte um pouco sobre sua necessidade. As informações abaixo ajudam a estruturar uma solicitação objetiva para a equipe comercial.</p><div class="contact-detail"><strong>ZEVRON | Drone & Technology Solutions</strong>Guarulhos, São Paulo, Brasil<br><a href="https://wa.me/5511958623469?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento%20com%20a%20ZEVRON." target="_blank" rel="noopener">WhatsApp: (11) 95862-3469</a><br><span style="color:#71869a">Atendimento inicial pelo WhatsApp comercial.</span></div></div>
-<form class="form" id="leadForm"><div class="field"><label for="nome">Nome</label><input id="nome" name="Nome" required placeholder="Seu nome"></div><div class="field"><label for="empresa">Empresa</label><input id="empresa" name="Empresa" placeholder="Nome da empresa"></div><div class="field"><label for="email">E-mail (opcional)</label><input id="email" name="E-mail" type="email" placeholder="voce@empresa.com"></div><div class="field"><label for="telefone">Telefone</label><input id="telefone" name="Telefone" type="tel" placeholder="(11) 99999-9999"></div><div class="field full"><label for="servico">Serviço de interesse</label><select id="servico" name="Serviço"><option value="">Selecione um serviço</option><option>Fotografia e filmagem aérea</option><option>Fotografia aérea</option><option>Filmagem aérea</option><option>Apresentação de imóvel</option><option>Inspeção visual externa de telhados e fachadas</option><option>Acompanhamento visual de obras</option><option>Registro visual externo de instalações industriais</option><option>Registro visual externo de infraestrutura</option><option>Registro visual de propriedades rurais e áreas de cultivo</option><option>Registro visual de terrenos e propriedades</option><option>Imagens aéreas para eventos, sujeito à avaliação de segurança</option><option>Outro</option></select></div><div class="field"><label for="cidade">Cidade / local do projeto</label><input id="cidade" name="Local" placeholder="Cidade e bairro"></div><div class="field"><label for="prazo">Prazo desejado</label><select id="prazo" name="Prazo"><option>Sem urgência definida</option><option>Até 7 dias</option><option>De 1 a 4 semanas</option><option>Mais de 1 mês</option></select></div><div class="field full"><label for="mensagem">Conte sobre o projeto</label><textarea id="mensagem" name="Descrição" required placeholder="Objetivo, área aproximada, condições do local e entregáveis desejados..."></textarea></div><p class="form-note">Ao enviar, os dados preenchidos serão organizados e encaminhados para o WhatsApp comercial da ZEVRON. Confira o texto antes de enviar. O envio só ocorre após sua confirmação no WhatsApp.</p><div class="form-actions"><button class="btn" type="submit">Gerar solicitação ↗</button><button class="btn dark-outline" type="button" id="copyRequest">Copiar dados</button></div><div id="formStatus" role="status" aria-live="polite"></div></form></div></section>
+<form class="form" id="leadForm">
+<div class="field"><label for="nome">Nome completo</label><input id="nome" name="Nome" required autocomplete="name" placeholder="Seu nome"></div>
+<div class="field"><label for="empresa">Empresa (opcional)</label><input id="empresa" name="Empresa" autocomplete="organization" placeholder="Nome da empresa"></div>
+<div class="field"><label for="email">E-mail para receber a cópia</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="voce@exemplo.com"></div>
+<div class="field"><label for="telefone">Telefone / WhatsApp</label><input id="telefone" name="Telefone" type="tel" required autocomplete="tel" placeholder="(11) 99999-9999"></div>
+<div class="field full"><label for="servico">Serviço de interesse</label><select id="servico" name="Serviço" required><option value="">Selecione um serviço</option><option>Fotografia e filmagem aérea</option><option>Fotografia aérea</option><option>Filmagem aérea</option><option>Apresentação de imóvel</option><option>Inspeção visual externa de telhados e fachadas</option><option>Acompanhamento visual de obras</option><option>Registro visual externo de instalações industriais</option><option>Registro visual externo de infraestrutura</option><option>Registro visual de propriedades rurais e áreas de cultivo</option><option>Registro visual de terrenos e propriedades</option><option>Imagens aéreas para eventos, sujeito à avaliação de segurança</option><option>Outro</option></select></div>
+<div class="field"><label for="cep">CEP do local do serviço</label><input id="cep" name="CEP" inputmode="numeric" autocomplete="postal-code" maxlength="9" required placeholder="00000-000" aria-describedby="cepStatus"></div>
+<div class="field"><label for="numero">Número</label><input id="numero" name="Número" required autocomplete="address-line2" placeholder="Número do imóvel"></div>
+<div class="field full"><label for="logradouro">Rua / logradouro</label><input id="logradouro" name="Rua" required autocomplete="address-line1" placeholder="Preenchido pelo CEP"></div>
+<div class="field"><label for="bairro">Bairro</label><input id="bairro" name="Bairro" required autocomplete="address-level3" placeholder="Bairro"></div>
+<div class="field"><label for="complemento">Complemento (opcional)</label><input id="complemento" name="Complemento" autocomplete="address-line2" placeholder="Apto 54, bloco B, sala..."></div>
+<div class="field"><label for="cidade">Cidade</label><input id="cidade" name="Cidade" required autocomplete="address-level2" placeholder="Preenchida pelo CEP"></div>
+<div class="field"><label for="uf">Estado</label><input id="uf" name="UF" required autocomplete="address-level1" maxlength="2" placeholder="UF"></div>
+<div class="field"><label for="prazo">Prazo desejado</label><select id="prazo" name="Prazo"><option>Sem urgência definida</option><option>Até 7 dias</option><option>De 1 a 4 semanas</option><option>Mais de 1 mês</option></select></div>
+<div class="field full"><label for="mensagem">Conte sobre o projeto</label><textarea id="mensagem" name="Descrição" required placeholder="Objetivo, área aproximada, condições do local e entregáveis desejados..."></textarea></div>
+<p class="form-note">Ao enviar, sua solicitação será encaminhada por e-mail à ZEVRON e uma cópia será enviada ao endereço informado. O endereço é preenchido pela consulta de CEP dos Correios via ViaCEP. Evite inserir dados pessoais sensíveis. O envio é processado pelo serviço FormSubmit.</p>
+<div class="form-actions"><button class="btn" id="submitLead" type="submit">Enviar solicitação ↗</button><button class="btn dark-outline" type="button" id="copyRequest">Copiar dados</button></div>
+<div id="cepStatus" class="form-note" role="status" aria-live="polite"></div><div id="formStatus" role="status" aria-live="polite"></div></form></div></section>
 </main>
 <a class="whatsapp-float" href="https://wa.me/5511958623469?text=Ol%C3%A1%2C%20quero%20conhecer%20os%20servi%C3%A7os%20da%20ZEVRON." target="_blank" rel="noopener" aria-label="Conversar com a ZEVRON pelo WhatsApp">Fale com a ZEVRON ↗</a>
 <footer><div class="wrap footer-row"><div><div class="footer-brand">ZEV<span>RON</span></div><small>DRONE & TECHNOLOGY SOLUTIONS<br>Guarulhos · São Paulo</small></div><div class="footer-links"><a href="#servicos">Serviços</a><a href="#portfolio">Portfólio</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a><a href="privacidade.html">Privacidade</a></div><small>© <span id="year"></span> ZEVRON. Todos os direitos reservados.</small></div></footer>
@@ -98,8 +115,52 @@ document.querySelectorAll('[data-project-select]').forEach(button=>button.addEve
   window.setTimeout(()=>select.focus({preventScroll:true}),450);
 }));
 let requestText='';
-function buildRequest(){const f=document.getElementById('leadForm');const data=new FormData(f);requestText='SOLICITAÇÃO DE ORÇAMENTO | ZEVRON\n\n'+[...data.entries()].map(([k,v])=>k+': '+v).join('\n');return requestText;}
-document.getElementById('leadForm').addEventListener('submit',e=>{e.preventDefault();buildRequest();const status=document.getElementById('formStatus');status.textContent='Abrindo o WhatsApp para você revisar e enviar sua solicitação.';const url='https://wa.me/5511958623469?text='+encodeURIComponent(requestText);window.open(url,'_blank','noopener');});
+function buildRequest(){const f=document.getElementById('leadForm');const data=new FormData(f);requestText='SOLICITAÇÃO DE ORÇAMENTO | ZEVRON\\n\\n'+[...data.entries()].filter(([k])=>k!=='_cc'&&k!=='_subject'&&k!=='_template').map(([k,v])=>k+': '+v).join('\\n');return requestText;}
+const cepInput=document.getElementById('cep');
+const cepStatus=document.getElementById('cepStatus');
+let cepTimer;
+async function lookupCep(){
+ const cep=cepInput.value.replace(/\\D/g,'');
+ if(cep.length!==8){cepStatus.textContent=cep.length?'Digite os 8 números do CEP.':'';return;}
+ cepStatus.textContent='Consultando CEP...';
+ try{
+  const response=await fetch('https://viacep.com.br/ws/'+cep+'/json/');
+  if(!response.ok)throw new Error('Falha na consulta');
+  const data=await response.json();
+  if(data.erro){cepStatus.textContent='CEP não encontrado. Confira o número ou preencha o endereço manualmente.';return;}
+  document.getElementById('logradouro').value=data.logradouro||'';
+  document.getElementById('bairro').value=data.bairro||'';
+  document.getElementById('cidade').value=data.localidade||'';
+  document.getElementById('uf').value=data.uf||'';
+  cepStatus.textContent='Endereço localizado. Informe o número e, se necessário, o complemento.';
+  document.getElementById('numero').focus();
+ }catch(error){cepStatus.textContent='Não foi possível consultar o CEP agora. Você pode preencher o endereço manualmente.';}
+}
+cepInput.addEventListener('input',()=>{const digits=cepInput.value.replace(/\\D/g,'').slice(0,8);cepInput.value=digits.length>5?digits.slice(0,5)+'-'+digits.slice(5):digits;clearTimeout(cepTimer);if(digits.length===8)cepTimer=setTimeout(lookupCep,250);});
+cepInput.addEventListener('blur',lookupCep);
+document.getElementById('leadForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget;
+ if(!form.reportValidity())return;
+ const status=document.getElementById('formStatus');
+ const button=document.getElementById('submitLead');
+ const payload=Object.fromEntries(new FormData(form).entries());
+ payload._subject='Nova solicitação de orçamento | ZEVRON';
+ payload._cc=payload.email;
+ payload._template='table';
+ payload._replyto=payload.email;
+ delete payload.email;
+ payload.email=new FormData(form).get('email');
+ button.disabled=true;button.textContent='Enviando...';status.textContent='Enviando sua solicitação para a ZEVRON e uma cópia para seu e-mail...';
+ try{
+  const response=await fetch('https://formsubmit.co/ajax/kemp.ricardo@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+  const result=await response.json();
+  if(String(result.success)!=='true')throw new Error(result.message||'O serviço de e-mail não confirmou o recebimento.');
+  status.textContent='Solicitação enviada! A ZEVRON receberá seus dados e uma cópia será enviada ao seu e-mail. Confira também a pasta de spam.';
+  form.reset();cepStatus.textContent='';
+ }catch(error){status.textContent='Não foi possível confirmar o envio. Tente novamente ou fale diretamente pelo WhatsApp (11) 95862-3469.';}
+ finally{button.disabled=false;button.textContent='Enviar solicitação ↗';}
+});
 document.getElementById('copyRequest').addEventListener('click',async()=>{const status=document.getElementById('formStatus');buildRequest();try{await navigator.clipboard.writeText(requestText);status.textContent='Dados da solicitação copiados.';}catch(err){status.textContent='Não foi possível acessar a área de transferência neste navegador.';}});
 </script>
 </body></html>
