@@ -120,7 +120,7 @@ const cepInput=document.getElementById('cep');
 const cepStatus=document.getElementById('cepStatus');
 let cepTimer;
 async function lookupCep(){
- const cep=cepInput.value.replace(/\\D/g,'');
+ const cep=cepInput.value.replace(/\D/g,'');
  if(cep.length!==8){cepStatus.textContent=cep.length?'Digite os 8 números do CEP.':'';return;}
  cepStatus.textContent='Consultando CEP...';
  try{
@@ -136,7 +136,7 @@ async function lookupCep(){
   document.getElementById('numero').focus();
  }catch(error){cepStatus.textContent='Não foi possível consultar o CEP agora. Você pode preencher o endereço manualmente.';}
 }
-cepInput.addEventListener('input',()=>{const digits=cepInput.value.replace(/\\D/g,'').slice(0,8);cepInput.value=digits.length>5?digits.slice(0,5)+'-'+digits.slice(5):digits;clearTimeout(cepTimer);if(digits.length===8)cepTimer=setTimeout(lookupCep,250);});
+cepInput.addEventListener('input',()=>{const digits=cepInput.value.replace(/\D/g,'').slice(0,8);cepInput.value=digits.length>5?digits.slice(0,5)+'-'+digits.slice(5):digits;clearTimeout(cepTimer);if(digits.length===8)cepTimer=setTimeout(lookupCep,250);});
 cepInput.addEventListener('blur',lookupCep);
 document.getElementById('leadForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -149,8 +149,7 @@ document.getElementById('leadForm').addEventListener('submit',async e=>{
  payload._cc=payload.email;
  payload._template='table';
  payload._replyto=payload.email;
- delete payload.email;
- payload.email=new FormData(form).get('email');
+
  button.disabled=true;button.textContent='Enviando...';status.textContent='Enviando sua solicitação para a ZEVRON e uma cópia para seu e-mail...';
  try{
   const response=await fetch('https://formsubmit.co/ajax/kemp.ricardo@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
