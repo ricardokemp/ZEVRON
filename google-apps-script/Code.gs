@@ -51,6 +51,53 @@ function doPost(e) {
   const body = 'Nova solicitação recebida pelo site da ZEVRON:\n\n' +
     fields.filter(item => item[1]).map(item => item[0] + ': ' + item[1]).join('\n');
 
+  // Monta uma resposta personalizada com os campos disponíveis no formulário.
+  const customerCompany = String(data.Empresa || '').trim();
+  const customerService = String(data['Serviço'] || '').trim();
+  const projectDescription = String(data['Descrição'] || '').trim();
+  const customerCity = String(data.Cidade || '').trim();
+  const customerState = String(data.UF || '').trim();
+  const customerLocation = [customerCity, customerState].filter(Boolean).join('/');
+  const customerDeadline = String(data.Prazo || '').trim();
+
+  const replySubject = 'Sobre sua solicitação' + (customerService ? ' de ' + customerService : '') + ' | ZEVRON';
+  const replyLines = [
+    'Olá, ' + customerName,
+    '',
+    'Obrigado por entrar em contato com a ZEVRON.',
+    '',
+    'Recebi sua solicitação' +
+      (customerCompany ? ' em nome da ' + customerCompany : '') +
+      (customerService ? (customerCompany ? ' e verifiquei' : ' e verifiquei') + ' seu interesse em nosso serviço de ' + customerService : '') +
+      '.',
+  ];
+  if (projectDescription) {
+    replyLines.push('', 'Pelo que descreveu, seu projeto envolve:', '', projectDescription);
+  }
+  if (customerLocation || customerDeadline) {
+    let contextLine = 'Identifiquei também que';
+    if (customerLocation) contextLine += ' o atendimento seria em ' + customerLocation;
+    if (customerLocation && customerDeadline) contextLine += ', com previsão de execução em ' + customerDeadline;
+    else if (customerDeadline) contextLine += ' a previsão de execução é ' + customerDeadline;
+    replyLines.push('', contextLine + '.');
+  }
+  replyLines.push(
+    '',
+    'Gostaria de conversar um pouco mais sobre esses pontos para compreender melhor sua necessidade e avaliar como podemos contribuir com o projeto.',
+    '',
+    'Fico à disposição para alinharmos os próximos passos.',
+    '',
+    'Atenciosamente,',
+    '',
+    'Ricardo Kemp',
+    'ZEVRON | Drone & Technology Solutions'
+  );
+  const replyBody = replyLines.join('\\n');
+  const gmailReplyUrl = 'https://mail.google.com/mail/?view=cm&fs=1' +
+    '&to=' + encodeURIComponent(customerEmail) +
+    '&su=' + encodeURIComponent(replySubject) +
+    '&body=' + encodeURIComponent(replyBody);
+
   const adminRows = fields.filter(item => item[1]).map(item =>
     '<tr>' +
       '<td style="width:155px;padding:12px 14px;border-bottom:1px solid #e5edf3;background:#f4f7fa;color:#607487;font-size:12px;font-weight:700;">' + escapeHtml(item[0]) + '</td>' +
@@ -74,7 +121,7 @@ function doPost(e) {
             ${adminRows}
           </table>
           <div style="margin-top:24px;">
-            <a href="mailto:${escapeHtml(customerEmail)}" style="display:inline-block;padding:13px 18px;background:#078fe8;color:#ffffff;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.5px;border-radius:3px;">RESPONDER AO CLIENTE</a>
+            <a href="${escapeHtml(gmailReplyUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:13px 18px;background:#078fe8;color:#ffffff;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.5px;border-radius:3px;">RESPONDER AO CLIENTE</a>
           </div>
         </div>
         <div style="padding:19px 32px;background:#061525;color:#a9c3d8;font-size:10px;line-height:1.7;">ZEVRON | Drone &amp; Technology Solutions<br>Guarulhos, São Paulo, Brasil</div>
