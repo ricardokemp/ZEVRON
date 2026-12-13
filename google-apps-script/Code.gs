@@ -35,12 +35,44 @@ function doPost(e) {
   const body = 'Nova solicitação recebida pelo site da ZEVRON:\n\n' +
     fields.filter(item => item[1]).map(item => item[0] + ': ' + item[1]).join('\n');
 
+  const adminRows = fields.filter(item => item[1]).map(item =>
+    '<tr>' +
+      '<td style="width:155px;padding:12px 14px;border-bottom:1px solid #e5edf3;background:#f4f7fa;color:#607487;font-size:12px;font-weight:700;">' + escapeHtml(item[0]) + '</td>' +
+      '<td style="padding:12px 14px;border-bottom:1px solid #e5edf3;color:#172b3d;font-size:13px;line-height:1.6;">' + escapeHtml(item[1]) + '</td>' +
+    '</tr>'
+  ).join('');
+
+  const adminHtml = `
+    <div style="margin:0;padding:28px 12px;background:#f2f6f9;font-family:Arial,Helvetica,sans-serif;color:#102235;">
+      <div style="max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #dce5ed;border-radius:5px;overflow:hidden;">
+        <div style="height:4px;background:#078fe8;"></div>
+        <div style="padding:27px 32px;background:#061525;">
+          <div style="font-size:30px;font-weight:800;letter-spacing:3px;color:#ffffff;">ZEV<span style="color:#43c8f5;">RON</span></div>
+          <div style="margin-top:8px;font-size:10px;font-weight:700;letter-spacing:2px;color:#a9c3d8;">DRONE &amp; TECHNOLOGY SOLUTIONS</div>
+        </div>
+        <div style="padding:30px 32px;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#078fe8;">NOVO CONTATO PELO SITE</div>
+          <h1 style="margin:12px 0 8px;font-size:25px;line-height:1.2;color:#061525;">Nova solicitação de orçamento</h1>
+          <p style="margin:0 0 23px;font-size:13px;line-height:1.7;color:#607487;">Uma pessoa preencheu o formulário de contato da ZEVRON. Confira os dados abaixo.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border:1px solid #e5edf3;">
+            ${adminRows}
+          </table>
+          <div style="margin-top:24px;">
+            <a href="mailto:${escapeHtml(customerEmail)}" style="display:inline-block;padding:13px 18px;background:#078fe8;color:#ffffff;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.5px;border-radius:3px;">RESPONDER AO CLIENTE</a>
+          </div>
+        </div>
+        <div style="padding:19px 32px;background:#061525;color:#a9c3d8;font-size:10px;line-height:1.7;">ZEVRON | Drone &amp; Technology Solutions<br>Guarulhos, São Paulo, Brasil</div>
+      </div>
+    </div>`;
+
   Logger.log('Iniciando envio da solicitação para o endereço administrativo.');
   MailApp.sendEmail({
     to: OWNER_EMAIL,
     subject: subject,
     body: body,
-    replyTo: customerEmail
+    htmlBody: adminHtml,
+    replyTo: customerEmail,
+    name: 'ZEVRON | Nova solicitação'
   });
   Logger.log('E-mail administrativo enviado ao serviço de e-mail.');
 
