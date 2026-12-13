@@ -1,6 +1,6 @@
 # ZEVRON | Perfil inicial da operação
 
-**Status:** fase de estruturação comercial.  
+**Status:** fase de estruturação comercial.\n**Modelo inicial escolhido:** profissional autônomo em nome próprio, usando CPF, sem empresa constituída neste primeiro momento.  
 **Nome de divulgação:** ZEVRON, sujeito à pesquisa e validação de marca no INPI.  
 **Base de atendimento informada:** Guarulhos e região, com deslocamentos a avaliar.  
 **WhatsApp inicial:** (11) 95862-3469.  
@@ -9,7 +9,7 @@
 ## Dados ainda não definidos
 
 - E-mail institucional.
-- Razão social e CNPJ.
+- Razão social e CNPJ de pessoa jurídica, não definidos. A opção inicial é atuar como pessoa física.\n- Inscrição municipal/CFM e enquadramento fiscal como autônomo, ainda a confirmar.
 - Perfil oficial no Instagram.
 - Domínio próprio.
 - Endereço comercial público.
