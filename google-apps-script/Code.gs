@@ -10,11 +10,27 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function responsePage(requestId, status) {
+  const safeRequestId = String(requestId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+  const payload = JSON.stringify({
+    source: 'zevron-form',
+    requestId: safeRequestId,
+    status: status === 'success' ? 'success' : 'error'
+  }).replace(/</g, '\\u003c');
+  return HtmlService.createHtmlOutput(
+    '<!doctype html><html><head><meta charset="utf-8"></head><body><script>' +
+    'window.parent.postMessage(' + payload + ', "*");' +
+    '<\\/script></body></html>'
+  ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
 function doPost(e) {
   const data = (e && e.parameter) ? e.parameter : {};
+  const requestId = data.requestId || '';
+  try {
   if (data.website) {
     Logger.log('Solicitação bloqueada pelo campo anti-spam.');
-    return ContentService.createTextOutput('OK');
+    return responsePage(requestId, 'success');
   }
 
   const customerEmail = String(data.email || '').trim();
@@ -124,5 +140,9 @@ function doPost(e) {
   });
   Logger.log('Confirmação enviada ao serviço de e-mail.');
 
-  return ContentService.createTextOutput('OK');
+  return responsePage(requestId, 'success');
+  } catch (error) {
+    Logger.log('Falha ao processar solicitação: ' + (error && error.message ? error.message : error));
+    return responsePage(requestId, 'error');
+  }
 }

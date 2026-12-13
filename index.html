@@ -10,9 +10,7 @@
 <title>ZEVRON | Drone & Technology Solutions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
-document.querySelectorAll('.industry[role="button"]').forEach(card=>{const toggle=()=>{const open=card.classList.toggle('is-open');card.setAttribute('aria-expanded',String(open));};card.addEventListener('click',toggle);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}if(e.key==='Escape'){card.classList.remove('is-open');card.setAttribute('aria-expanded','false');}});});
-</script>
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"ZEVRON Drone & Technology Solutions","url":"https://ricardokemp.github.io/ZEVRON/","description":"Serviços de fotografia e filmagem aérea, apresentação de imóveis, acompanhamento visual de obras e inspeção visual de telhados.","areaServed":[{"@type":"City","name":"Guarulhos"},{"@type":"AdministrativeArea","name":"Grande São Paulo"}],"address":{"@type":"PostalAddress","addressLocality":"Guarulhos","addressRegion":"SP","addressCountry":"BR"}}</script>
 <style>
 :root{--navy:#061525;--navy2:#0b2236;--blue:#078fe8;--cyan:#43c8f5;--ink:#102235;--muted:#667789;--paper:#f2f6f9;--line:#dce5ed;--white:#fff;--max:1190px}
@@ -61,6 +59,8 @@ document.querySelectorAll('.industry[role="button"]').forEach(card=>{const toggl
 </div></div></section>
 <section class="contact" id="contato"><div class="wrap contact-grid"><div class="contact-copy"><div class="eyebrow">Vamos conversar</div><h2>Seu projeto<br>começa aqui.</h2><p>Conte um pouco sobre sua necessidade. As informações abaixo ajudam a estruturar uma solicitação objetiva para a equipe comercial.</p><div class="contact-detail"><strong>ZEVRON | Drone & Technology Solutions</strong>Guarulhos, São Paulo, Brasil<br><a href="https://wa.me/5511958623469?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento%20com%20a%20ZEVRON." target="_blank" rel="noopener">WhatsApp: (11) 95862-3469</a><br><span style="color:#71869a">Atendimento inicial pelo WhatsApp comercial.</span></div></div>
 <form class="form" id="leadForm" autocomplete="off">
+<input type="hidden" name="requestId" id="requestId">
+<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="website">Não preencher</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
 <div class="field"><label for="nome">Nome completo</label><input id="nome" name="Nome" required autocomplete="off" placeholder="Seu nome"></div>
 <div class="field"><label for="empresa">Empresa (opcional)</label><input id="empresa" name="Empresa" autocomplete="off" placeholder="Nome da empresa"></div>
 <div class="field"><label for="email">E-mail para receber a cópia</label><input id="email" name="email" type="email" required autocomplete="off" placeholder="voce@exemplo.com"></div>
@@ -77,7 +77,8 @@ document.querySelectorAll('.industry[role="button"]').forEach(card=>{const toggl
 <div class="field full"><label for="mensagem">Conte sobre o projeto</label><textarea id="mensagem" name="Descrição" required placeholder="Objetivo, área aproximada, condições do local e entregáveis desejados..."></textarea></div>
 <p class="form-note">Ao enviar, sua solicitação será encaminhada por e-mail à ZEVRON e uma cópia será enviada ao endereço informado. O endereço é preenchido pela consulta de CEP dos Correios via ViaCEP. Evite inserir dados pessoais sensíveis. O envio é processado pelo sistema de e-mail da ZEVRON. Uma confirmação será enviada ao endereço informado.</p>
 <div class="form-actions"><button class="btn" id="submitLead" type="submit">Enviar solicitação ↗</button></div>
-<div id="cepStatus" class="form-note" role="status" aria-live="polite"></div><div id="formStatus" role="status" aria-live="polite"></div></form></div></section>
+<div id="cepStatus" class="form-note" role="status" aria-live="polite"></div><div id="formStatus" role="status" aria-live="polite"></div></form>
+<iframe name="zevronResponseFrame" id="zevronResponseFrame" title="Retorno do envio do formulário" hidden></iframe></div></section>
 </main>
 <a class="whatsapp-float" href="https://wa.me/5511958623469?text=Ol%C3%A1%2C%20quero%20conhecer%20os%20servi%C3%A7os%20da%20ZEVRON." target="_blank" rel="noopener" aria-label="Conversar com a ZEVRON pelo WhatsApp">Fale com a ZEVRON ↗</a>
 <footer><div class="wrap footer-row"><div><div class="footer-brand">ZEV<span>RON</span></div><small>DRONE & TECHNOLOGY SOLUTIONS<br>Guarulhos · São Paulo</small></div><div class="footer-links"><a href="#servicos">Serviços</a><a href="#portfolio">Portfólio</a><a href="#duvidas">Dúvidas</a><a href="#contato">Contato</a><a href="privacidade.html">Privacidade</a></div><small>© <span id="year"></span> ZEVRON. Todos os direitos reservados.</small></div></footer>
@@ -137,21 +138,42 @@ async function lookupCep(){
 cepInput.addEventListener('input',()=>{const digits=cepInput.value.replace(/\D/g,'').slice(0,8);cepInput.value=digits.length>5?digits.slice(0,5)+'-'+digits.slice(5):digits;clearTimeout(cepTimer);if(digits.length===8)cepTimer=setTimeout(lookupCep,250);});
 cepInput.addEventListener('blur',lookupCep);
 document.getElementById('searchCep').addEventListener('click',lookupCep);
-document.getElementById('leadForm').addEventListener('submit',async e=>{
- e.preventDefault();
- const form=e.currentTarget;
- if(!form.reportValidity())return;
- const status=document.getElementById('formStatus');
- const button=document.getElementById('submitLead');
- const payload=new URLSearchParams(new FormData(form));
-
- button.disabled=true;button.textContent='Enviando...';status.textContent='Encaminhando sua solicitação...';
- try{
-  await fetch('https://script.google.com/macros/s/AKfycbzUvKohblU6kTDpRQgHvtc4j5qRnQSV-sL04aCcWoo_d2QoQia874Chlfyay4jLxHBv/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:payload.toString()});
-  status.textContent='Solicitação encaminhada. Confira seu e-mail para verificar a confirmação. Se ela não chegar, fale pelo WhatsApp (11) 95862-3469.';
-  form.reset();cepStatus.textContent='';
- }catch(error){status.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Tente novamente ou fale pelo WhatsApp (11) 95862-3469.';}
- finally{button.disabled=false;button.textContent='Enviar solicitação ↗';}
+const leadForm=document.getElementById('leadForm');
+const responseFrame=document.getElementById('zevronResponseFrame');
+const submitButton=document.getElementById('submitLead');
+const formStatus=document.getElementById('formStatus');
+let pendingRequestId='';
+let responseTimeout;
+function finishSubmission(result){
+ clearTimeout(responseTimeout);
+ submitButton.disabled=false;
+ submitButton.textContent='Enviar solicitação ↗';
+ if(result==='success'){
+  formStatus.textContent='Solicitação recebida. Uma confirmação será enviada ao e-mail informado. Se não chegar, fale pelo WhatsApp (11) 95862-3469.';
+  leadForm.reset();
+  cepStatus.textContent='';
+ }else{
+  formStatus.textContent='Não foi possível confirmar o recebimento. Seus dados foram mantidos. Tente novamente ou fale pelo WhatsApp (11) 95862-3469.';
+ }
+ pendingRequestId='';
+}
+window.addEventListener('message',event=>{
+ const data=event.data;
+ if(event.source!==responseFrame.contentWindow||!data||data.source!=='zevron-form'||data.requestId!==pendingRequestId)return;
+ finishSubmission(data.status==='success'?'success':'error');
+});
+leadForm.addEventListener('submit',event=>{
+ event.preventDefault();
+ if(!leadForm.reportValidity())return;
+ pendingRequestId=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+ document.getElementById('requestId').value=pendingRequestId;
+ leadForm.target='zevronResponseFrame';
+ leadForm.action='https://script.google.com/macros/s/AKfycbzUvKohblU6kTDpRQgHvtc4j5qRnQSV-sL04aCcWoo_d2QoQia874Chlfyay4jLxHBv/exec';
+ submitButton.disabled=true;
+ submitButton.textContent='Enviando...';
+ formStatus.textContent='Enviando sua solicitação com segurança...';
+ leadForm.submit();
+ responseTimeout=setTimeout(()=>finishSubmission('error'),45000);
 });
 </script>
 </body></html>

@@ -21,7 +21,7 @@ Não anunciar topografia de precisão, termografia, laudos técnicos, pulveriza�
 
 ## Atendimento
 
-O formulário consulta CEP pela API ViaCEP para preencher logradouro, bairro, cidade e UF. O visitante informa o número e o complemento, quando aplicável. As solicitações são encaminhadas pelo FormSubmit para kemp.ricardo@gmail.com, com cópia (CC) ao e-mail informado pelo cliente. A primeira utilização exige confirmação do endereço destinatário no e-mail de ativação enviado pelo FormSubmit. O WhatsApp (11) 95862-3469 permanece como canal alternativo.
+O formulário consulta CEP pela API ViaCEP para preencher logradouro, bairro, cidade e UF. O visitante informa o número e o complemento, quando aplicável. As solicitações são recebidas por um Google Apps Script publicado como aplicativo da web. O script envia os dados para kemp.ricardo@gmail.com e uma confirmação para o e-mail informado pelo cliente. O formulário aguarda uma resposta explícita do Apps Script antes de informar que o pedido foi recebido; em caso de falha ou tempo limite, mantém os dados preenchidos para nova tentativa. O WhatsApp (11) 95862-3469 permanece como canal alternativo.
 
 ## Antes de divulgar comercialmente
 
