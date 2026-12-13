@@ -21,7 +21,7 @@ Não anunciar topografia de precisão, termografia, laudos técnicos, pulveriza�
 
 ## Atendimento
 
-O contato comercial inicial é feito pelo WhatsApp informado no site. O formulário prepara uma solicitação para encaminhamento pelo próprio visitante. A confirmação do envio depende da ação do usuário no WhatsApp.
+O formulário consulta CEP pela API ViaCEP para preencher logradouro, bairro, cidade e UF. O visitante informa o número e o complemento, quando aplicável. As solicitações são encaminhadas pelo FormSubmit para kemp.ricardo@gmail.com, com cópia (CC) ao e-mail informado pelo cliente. A primeira utilização exige confirmação do endereço destinatário no e-mail de ativação enviado pelo FormSubmit. O WhatsApp (11) 95862-3469 permanece como canal alternativo.
 
 ## Antes de divulgar comercialmente
 
