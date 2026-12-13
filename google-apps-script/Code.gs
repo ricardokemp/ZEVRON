@@ -68,7 +68,7 @@ function doPost(e) {
     '',
     'Recebi sua solicitação' +
       (customerCompany ? ' em nome da ' + customerCompany : '') +
-      (customerService ? (customerCompany ? ' e verifiquei' : ' e verifiquei') + ' seu interesse em nosso serviço de ' + customerService : '') +
+      (customerService ? ' e verifiquei seu interesse em nosso serviço de ' + customerService : '') +
       '.',
   ];
   if (projectDescription) {
@@ -92,7 +92,7 @@ function doPost(e) {
     'Ricardo Kemp',
     'ZEVRON | Drone & Technology Solutions'
   );
-  const replyBody = replyLines.join('\\n');
+  const replyBody = replyLines.join('\n');
   const gmailReplyUrl = 'https://mail.google.com/mail/?view=cm&fs=1' +
     '&to=' + encodeURIComponent(customerEmail) +
     '&su=' + encodeURIComponent(replySubject) +
