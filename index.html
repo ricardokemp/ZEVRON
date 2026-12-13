@@ -154,11 +154,12 @@ document.getElementById('leadForm').addEventListener('submit',async e=>{
  button.disabled=true;button.textContent='Enviando...';status.textContent='Enviando sua solicitação para a ZEVRON e uma cópia para seu e-mail...';
  try{
   const response=await fetch('https://formsubmit.co/ajax/kemp.ricardo@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
-  const result=await response.json();
-  if(String(result.success)!=='true')throw new Error(result.message||'O serviço de e-mail não confirmou o recebimento.');
-  status.textContent='Solicitação enviada! A ZEVRON receberá seus dados e uma cópia será enviada ao seu e-mail. Confira também a pasta de spam.';
+  let result;
+  try{result=await response.json();}catch(parseError){throw new Error('O serviço de e-mail retornou uma resposta inválida (HTTP '+response.status+').');}
+  if(!response.ok||String(result.success)!=='true')throw new Error(result.message||('Falha no serviço de e-mail (HTTP '+response.status+').'));
+  status.textContent='Solicitação aceita pelo serviço de e-mail. A entrega pode levar alguns minutos. Se for o primeiro envio, confirme a ativação recebida em kemp.ricardo@gmail.com.';
   form.reset();cepStatus.textContent='';
- }catch(error){status.textContent='Não foi possível confirmar o envio. Tente novamente ou fale diretamente pelo WhatsApp (11) 95862-3469.';}
+ }catch(error){status.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Você pode tentar novamente ou falar pelo WhatsApp (11) 95862-3469.';}
  finally{button.disabled=false;button.textContent='Enviar solicitação ↗';}
 });
 document.getElementById('copyRequest').addEventListener('click',async()=>{const status=document.getElementById('formStatus');buildRequest();try{await navigator.clipboard.writeText(requestText);status.textContent='Dados da solicitação copiados.';}catch(err){status.textContent='Não foi possível acessar a área de transferência neste navegador.';}});
