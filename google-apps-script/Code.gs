@@ -1,4 +1,5 @@
 const OWNER_EMAIL = 'kemp.ricardo@gmail.com';
+const WHATSAPP_URL = 'https://wa.me/5511958623469';
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)
@@ -22,6 +23,7 @@ function doPost(e) {
   }
 
   const customerName = String(data.Nome || 'cliente').trim();
+  const safeName = escapeHtml(customerName);
   const subject = 'Nova solicitação de orçamento | ZEVRON';
   const fields = [
     ['Nome', data.Nome], ['Empresa', data.Empresa], ['E-mail', customerEmail],
@@ -45,33 +47,40 @@ function doPost(e) {
   const customerSubject = 'Recebemos sua solicitação | ZEVRON';
   const plainBody =
     'Olá, ' + customerName + '!\n\n' +
-    'Recebemos sua solicitação de orçamento. Nossa equipe analisará as informações e entrará em contato.\n\n' +
-    'Obrigado por considerar a ZEVRON.\n' +
-    'ZEVRON | Drone & Technology Solutions';
+    'Recebemos sua solicitação de orçamento. Nossa equipe analisará as informações e entrará em contato em breve.\n\n' +
+    'Tecnologia aérea. Precisão em cada missão.\n' +
+    'ZEVRON | Drone & Technology Solutions\n' +
+    'Guarulhos, São Paulo | WhatsApp: (11) 95862-3469';
 
   const htmlBody = `
-    <div style="margin:0;padding:32px 12px;background:#f3f6fa;font-family:Arial,Helvetica,sans-serif;color:#172033;">
-      <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5eaf1;">
-        <div style="padding:30px 32px;background:#101b2d;text-align:left;">
-          <div style="font-size:13px;letter-spacing:3px;font-weight:700;color:#8ed8ff;">ZEVRON</div>
-          <div style="margin-top:9px;font-size:13px;color:#c7d3e2;">DRONE &amp; TECHNOLOGY SOLUTIONS</div>
-        </div>
-        <div style="padding:34px 32px 28px;">
-          <div style="display:inline-block;padding:7px 12px;border-radius:20px;background:#e9f8f1;color:#16794b;font-size:12px;font-weight:700;">SOLICITAÇÃO RECEBIDA</div>
-          <h1 style="margin:20px 0 12px;font-size:26px;line-height:1.25;color:#142238;">Obrigado, ${escapeHtml(customerName)}!</h1>
-          <p style="margin:0 0 18px;font-size:15px;line-height:1.7;color:#526176;">Recebemos sua solicitação de orçamento. Nossa equipe vai analisar as informações e entrar em contato em breve.</p>
-          <div style="margin:24px 0;padding:18px 20px;background:#f5f8fc;border-left:4px solid #36a9e8;border-radius:8px;">
-            <div style="font-size:14px;font-weight:700;color:#172b45;">O que acontece agora?</div>
-            <p style="margin:8px 0 0;font-size:14px;line-height:1.6;color:#526176;">Nossa equipe avaliará os detalhes enviados para preparar o melhor atendimento para sua necessidade.</p>
-          </div>
-          <p style="margin:22px 0 0;font-size:14px;line-height:1.7;color:#526176;">Se precisar complementar alguma informação, basta responder a este e-mail.</p>
-          <p style="margin:26px 0 0;font-size:14px;color:#172b45;font-weight:700;">Obrigado por escolher a ZEVRON.</p>
-        </div>
-        <div style="padding:20px 32px;background:#f5f7fa;border-top:1px solid #e8edf3;">
-          <div style="font-size:12px;color:#718096;line-height:1.6;">ZEVRON | Drone &amp; Technology Solutions<br>Este é um e-mail automático de confirmação de recebimento.</div>
-        </div>
+  <div style="margin:0;padding:28px 12px;background-color:#f2f6f9;font-family:'DM Sans',Arial,Helvetica,sans-serif;color:#102235;">
+    <div style="max-width:620px;margin:0 auto;overflow:hidden;background:#ffffff;border:1px solid #dce5ed;border-radius:5px;">
+      <div style="height:4px;background:linear-gradient(90deg,#078fe8,#43c8f5);font-size:0;line-height:0;">&nbsp;</div>
+      <div style="padding:30px 34px 28px;background:#061525;">
+        <div style="font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-size:34px;line-height:1;font-weight:800;letter-spacing:3px;color:#ffffff;">ZEV<span style="color:#43c8f5;">RON</span></div>
+        <div style="margin-top:9px;font-size:10px;font-weight:700;letter-spacing:2px;color:#a9c3d8;">DRONE &amp; TECHNOLOGY SOLUTIONS</div>
+        <div style="margin-top:23px;width:38px;height:2px;background:#078fe8;font-size:0;">&nbsp;</div>
+        <div style="margin-top:13px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#43c8f5;">Tecnologia aérea. Precisão em cada missão.</div>
       </div>
-    </div>`;
+      <div style="padding:36px 34px 34px;">
+        <div style="display:inline-block;padding:7px 11px;background:#e8f6fd;border-left:3px solid #078fe8;color:#0878c8;font-size:10px;font-weight:700;letter-spacing:1.3px;">SOLICITAÇÃO RECEBIDA</div>
+        <h1 style="margin:22px 0 14px;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-size:34px;line-height:1.05;font-weight:700;text-transform:uppercase;color:#061525;">Obrigado, ${safeName}.</h1>
+        <p style="margin:0;font-size:15px;line-height:1.8;color:#526779;">Sua solicitação chegou à equipe da ZEVRON. Agradecemos por compartilhar seu projeto conosco.</p>
+        <div style="margin:26px 0;padding:21px 22px;background:#f2f6f9;border-left:3px solid #43c8f5;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#078fe8;">Próximos passos</div>
+          <p style="margin:10px 0 0;font-size:13px;line-height:1.75;color:#526779;">Nossa equipe vai analisar as informações enviadas e entrará em contato para conversar sobre sua necessidade, o escopo do serviço e os próximos detalhes.</p>
+        </div>
+        <p style="margin:0 0 24px;font-size:13px;line-height:1.75;color:#526779;">Se quiser acrescentar alguma informação, basta responder a este e-mail. Será um prazer atender você.</p>
+        <a href="${WHATSAPP_URL}" style="display:inline-block;padding:14px 20px;background:#078fe8;color:#ffffff;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:3px;">Fale com a ZEVRON pelo WhatsApp</a>
+        <p style="margin:27px 0 0;font-size:13px;font-weight:700;color:#102235;">Obrigado pela confiança.</p>
+      </div>
+      <div style="padding:22px 34px;background:#061525;">
+        <div style="font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-size:19px;font-weight:800;letter-spacing:2px;color:#ffffff;">ZEV<span style="color:#43c8f5;">RON</span></div>
+        <div style="margin-top:7px;font-size:10px;line-height:1.8;letter-spacing:.5px;color:#a9c3d8;">DRONE &amp; TECHNOLOGY SOLUTIONS<br>Guarulhos, São Paulo, Brasil<br>WhatsApp: (11) 95862-3469</div>
+        <div style="margin-top:15px;padding-top:13px;border-top:1px solid #ffffff25;font-size:9px;line-height:1.6;color:#8197aa;">Esta é uma mensagem automática para confirmar o recebimento da sua solicitação.</div>
+      </div>
+    </div>
+  </div>`;
 
   Logger.log('Iniciando envio da confirmação ao cliente: ' + customerEmail);
   MailApp.sendEmail({
