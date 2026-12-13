@@ -2,19 +2,37 @@
 
 Site institucional estático publicado pelo GitHub Pages.
 
+## Site
+- Página principal: https://ricardokemp.github.io/ZEVRON/
+- Repositório: https://github.com/ricardokemp/ZEVRON
+
 ## Estrutura
-- `index.html`: página principal, serviços, equipamentos, portfólio ilustrativo, ferramentas locais, FAQ e solicitação de orçamento.
-- `imagens/hero.png`: arte oficial da marca, mantida no repositório.
-- `imagens/lito1.png`: imagem do DJI Lito 1 fornecida para a página de equipamentos.
+- `index.html`: página principal, apresentação da marca, serviços, segmentos de atuação, portfólio ilustrativo, contato e perguntas frequentes.
+- `imagens/`: identidade visual, imagens do equipamento e imagens utilizadas nos cards.
+- `privacidade.html`: aviso preliminar de privacidade.
 - `robots.txt` e `sitemap.xml`: arquivos básicos para indexação.
+- `documentos/`: materiais de apoio comercial, operacional e de implantação.
+
+## Serviços e capacidade operacional
+
+O equipamento informado para a operação inicial é o DJI Lito 1. O catálogo deve permanecer limitado a serviços compatíveis com a configuração real do equipamento e com as condições de cada missão, como fotografia e filmagem aérea, apresentação visual de imóveis, documentação visual externa de telhados e acompanhamento visual de obras.
+
+Não anunciar topografia de precisão, termografia, laudos técnicos, pulverização agrícola ou inspeções técnicas conclusivas sem equipamento, metodologia, qualificação e autorizações específicas.
+
+## Atendimento
+
+O contato comercial inicial é feito pelo WhatsApp informado no site. O formulário prepara uma solicitação para encaminhamento pelo próprio visitante. A confirmação do envio depende da ação do usuário no WhatsApp.
 
 ## Antes de divulgar comercialmente
-1. Configure o WhatsApp comercial e o e-mail de atendimento.
-2. Substitua as imagens ilustrativas do portfólio por trabalhos reais autorizados.
-3. Confirme os equipamentos, acessórios e capacidades que serão anunciados.
-4. Informe habilitações, seguros, autorizações e escopos técnicos que a empresa efetivamente possui.
-5. Configure um serviço de recebimento de formulários ou backend. Atualmente o formulário apenas organiza e copia os dados no navegador, sem transmiti-los.
-6. Um painel administrativo com autenticação e armazenamento compartilhado exige backend ou CMS. Não é seguro implementar autenticação real apenas em HTML/JavaScript público no GitHub Pages.
 
-## Ferramentas demonstrativas
-O comparador de imagens e o visualizador 3D funcionam localmente no navegador com arquivos selecionados pelo visitante. Não enviam os arquivos ao servidor e não produzem laudos, medições ou modelos.
+1. Substituir imagens ilustrativas do portfólio por trabalhos próprios autorizados, quando houver.
+2. Manter créditos e informações de licença das imagens de terceiros utilizadas no site.
+3. Confirmar os equipamentos, acessórios e capacidades efetivamente disponíveis.
+4. Verificar requisitos aplicáveis da ANAC, DECEA/SARPAS, ANATEL, regras locais e segurança antes de cada operação.
+5. Definir dados fiscais e emissão de documentos com orientação contábil.
+6. Atualizar a política de privacidade quando os dados do titular e os processos de atendimento estiverem definidos.
+7. Validar a disponibilidade e a registrabilidade da marca ZEVRON no INPI antes de apresentá-la como marca registrada.
+
+## Observação sobre o portfólio
+
+Imagens de bancos ou exemplos devem ser identificadas como ilustrativas. Não apresentar imagens de terceiros como trabalhos executados pela ZEVRON. Obter autorização antes de publicar imagens de clientes, propriedades, pessoas ou instalações.
