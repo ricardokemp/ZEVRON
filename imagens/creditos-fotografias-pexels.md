@@ -19,3 +19,13 @@ Todas as imagens foram identificadas como gratuitas no Pexels. A licença do Pex
 - Apenas a fotografia do primeiro card é identificada como captada em Guarulhos. As demais são referências de São Paulo ou imagens ilustrativas de outras localidades.
 - A licença do Pexels não substitui autorizações de imagem, marca, propriedade privada ou demais direitos de terceiros que possam ser aplicáveis.
 - As fotografias são carregadas remotamente do CDN do Pexels, não estão armazenadas como arquivos locais nesta pasta do repositório.
+
+
+## Imagens da seção de segmentos interativos
+
+| Card | Fotógrafo | Descrição | Página original |
+|---|---|---|---|
+| Indústria | Marcin Jozwiak | Vista aérea de complexo industrial e logístico, imagem ilustrativa | https://www.pexels.com/photo/aerial-view-of-the-distribution-center-drone-photography-of-the-industrial-logistic-zone-14060483/ |
+| Infraestrutura | Drone Visionary | Vista aérea de vias e cruzamento rodoviário, imagem ilustrativa | https://www.pexels.com/photo/aerial-view-of-crossing-highways-and-roads-21631299/ |
+
+As duas imagens estão hospedadas no CDN do Pexels e seguem a licença gratuita da plataforma: https://www.pexels.com/pt-br/license/. Não representam locais ou trabalhos da ZEVRON.
