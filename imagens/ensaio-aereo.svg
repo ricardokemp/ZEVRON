@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">Fotografia aérea</title><desc id="desc">Ilustração vetorial temática da ZEVRON em tons de azul.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b2943"/><stop offset="1" stop-color="#061525"/></linearGradient><linearGradient id="glow" x2="1"><stop stop-color="#078fe8"/><stop offset="1" stop-color="#43c8f5"/></linearGradient></defs>
+<rect width="1200" height="650" fill="url(#bg)"/><circle cx="980" cy="80" r="270" fill="#078fe8" opacity=".08"/><g><path d="M0 470 250 260 430 410 700 190 960 390 1200 230V650H0Z" fill="#123e5d"/><path d="M0 530 260 360 480 500 760 300 1000 470 1200 350V650H0Z" fill="#17618a"/><path d="M0 580 280 450 500 560 790 390 1040 540 1200 450V650H0Z" fill="#0a2035"/><circle cx="930" cy="150" r="64" fill="#43c8f5" opacity=".2"/></g>
+<g transform="translate(790 95)" stroke="#e5f7ff" stroke-width="8" stroke-linecap="round" fill="none"><path d="M-80 0h-50m210 0h-50M0 -38v-35M0 38v35"/><path d="M-42 -18 0 0l42-18M-42 18 0 0l42 18" stroke="#43c8f5"/><circle cx="-130" cy="0" r="18"/><circle cx="130" cy="0" r="18"/><circle cx="0" cy="-73" r="15"/><circle cx="0" cy="73" r="15"/><rect x="-23" y="-19" width="46" height="38" rx="9" fill="#078fe8" stroke="#e5f7ff"/></g>
+<path d="M70 80h210" stroke="url(#glow)" stroke-width="5"/><text x="70" y="125" fill="#b9d9eb" font-family="Arial,sans-serif" font-size="22" letter-spacing="7">ZEVRON / VISUAL SERIES</text>
+<text x="70" y="590" fill="#fff" font-family="Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="3">FOTOGRAFIA AÉREA</text><path d="M70 615h300" stroke="#43c8f5" stroke-width="3"/>
+</svg>
