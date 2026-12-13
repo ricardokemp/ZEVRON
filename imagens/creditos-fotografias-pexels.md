@@ -8,7 +8,7 @@ Todas as imagens foram identificadas como gratuitas no Pexels. A licença do Pex
 |---|---|---|---|
 | Ensaio aéreo essencial | Gezer Amorim | Guarulhos, SP, parque e paisagem urbana | https://www.pexels.com/photo/aerial-view-of-the-guarulhos-sign-in-the-park-guarulhos-brazil-23910558/ |
 | Vídeo aéreo curto | Deybson Mallony | Marginal Pinheiros, São Paulo, SP | https://www.pexels.com/photo/drone-shot-of-marginal-pinheiros-9537494/ |
-| Apresentação de imóvel | Evandro Pereira | Edifício residencial, São Paulo, SP | https://www.pexels.com/photo/an-aerial-view-of-a-city-with-tall-buildings-17101690/ |
+| Apresentação de imóvel | Evandro Pereira | Edifício residencial, São Paulo, SP | https://www.pexels.com/pt-br/foto/cidade-meio-urbano-predios-edificios-17101687/ |
 | Registro visual de telhado | Roderick Salatan | Telhado residencial, imagem ilustrativa | https://www.pexels.com/photo/drone-photography-of-a-rooftop-of-a-house-14222944/ |
 | Acompanhamento visual de obra | Mikael Blomkvist | Canteiro de obras, imagem ilustrativa | https://www.pexels.com/photo/an-aerial-shot-of-a-construction-site-8961151/ |
 | Imagens aéreas para eventos | Pexels User | Evento musical em São Paulo, SP | https://www.pexels.com/photo/view-of-audience-and-illuminated-stage-at-a-concert-during-a-festival-17570361/ |
