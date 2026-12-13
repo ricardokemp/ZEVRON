@@ -36,3 +36,8 @@ O formulário consulta CEP pela API ViaCEP para preencher logradouro, bairro, ci
 ## Observação sobre o portfólio
 
 Imagens de bancos ou exemplos devem ser identificadas como ilustrativas. Não apresentar imagens de terceiros como trabalhos executados pela ZEVRON. Obter autorização antes de publicar imagens de clientes, propriedades, pessoas ou instalações.
+
+
+### Atualizar a implantação do Google Apps Script
+
+Após alterar `google-apps-script/Code.gs`, publique a nova versão do aplicativo da web no Google Apps Script. Abra o projeto correspondente ao endpoint configurado em `index.html`, acesse **Implantar > Gerenciar implantações**, edite a implantação existente, selecione **Nova versão** e clique em **Implantar**. Mantenha o acesso compatível com o formulário público do site. A atualização do GitHub Pages não publica automaticamente o código do Google Apps Script.
