@@ -151,7 +151,7 @@ document.getElementById('leadForm').addEventListener('submit',async e=>{
 
  button.disabled=true;button.textContent='Enviando...';status.textContent='Enviando sua solicitação para a ZEVRON e uma cópia para seu e-mail...';
  try{
-  await fetch('COLE_AQUI_A_URL_DO_GOOGLE_APPS_SCRIPT',{method:'POST',mode:'no-cors',body:payload});
+  await fetch('https://script.google.com/macros/s/AKfycbyOgs4rdf6mKofgL99V9xU06e-nUz_d2zi7VP2txfcbM0_7Cex3x5bhB-A5GK1KYX-s/exec',{method:'POST',mode:'no-cors',body:payload});
   status.textContent='Solicitação enviada. Os campos foram limpos.';
   form.reset();cepStatus.textContent='';
  }catch(error){status.textContent='Falha no envio: '+(error.message||'erro de conexão')+'. Você pode tentar novamente ou falar pelo WhatsApp (11) 95862-3469.';}
