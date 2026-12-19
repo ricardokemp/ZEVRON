@@ -180,3 +180,30 @@
 .drone-marker-halo{display:grid;place-items:center;width:52px;height:52px;border:2px solid #fff;border-radius:50%;background:#087e89;color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.38),0 0 0 5px rgba(8,126,137,.2)}
 .drone-marker-halo svg{display:block;width:34px;height:34px}
 #airspace-locate-button{margin-top:0}
+
+/* Inteligência de espaço aéreo, fontes e checklist */
+.airspace-warning{padding:13px 15px;border:1px solid color-mix(in srgb,var(--amber) 45%,var(--line));background:color-mix(in srgb,var(--amber) 9%,var(--panel));border-radius:9px;color:var(--soft);font-size:10px;line-height:1.6;margin-bottom:14px}
+.airspace-source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.airspace-source-card{padding:17px;display:flex;flex-direction:column;align-items:flex-start;min-height:190px}
+.airspace-source-card h3{font:600 18px 'Space Grotesk';margin:8px 0}
+.airspace-source-card p{font-size:10px;line-height:1.55;color:var(--muted);margin:0 0 12px;flex:1}
+.airspace-source-card a,.airspace-help-links a{font-size:10px;font-weight:700;color:var(--blue);text-decoration:none}
+.airspace-source-card small{font-size:8px;color:var(--muted);line-height:1.5;margin-top:9px}
+.source-kicker{font-size:8px;font-weight:800;letter-spacing:.1em;color:var(--cyan)}
+.primary-source{border-color:color-mix(in srgb,var(--cyan) 48%,var(--line))}
+.airspace-map-card .map-tools{align-items:center}
+.airspace-map-card .map-note{margin:0}
+.airspace-check-card{padding:18px}
+.airspace-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.airspace-checklist label{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);cursor:pointer}
+.airspace-checklist input{margin:2px 0 0;accent-color:var(--cyan);width:15px;height:15px;flex:none}
+.airspace-checklist label span{display:grid;gap:4px}
+.airspace-checklist strong{font-size:10px;color:var(--text)}
+.airspace-checklist small{font-size:9px;line-height:1.5;color:var(--muted);font-weight:400}
+.airspace-check-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.airspace-check-footer span{font-size:9px;color:var(--muted)}
+.airspace-check-footer button{margin:0}
+.airspace-help-links{display:flex;flex-wrap:wrap;gap:14px;margin:12px 2px 20px}
+:root[data-theme="light"] .airspace-checklist label{background:#f2f5f9;border-color:#c7d2df}
+@media(max-width:850px){.airspace-source-grid{grid-template-columns:1fr}.airspace-source-card{min-height:0}.airspace-checklist{grid-template-columns:1fr}}
+@media(max-width:600px){.airspace-check-card{padding:13px}.airspace-check-footer{align-items:flex-start;flex-direction:column}.airspace-check-footer button{width:100%}}
