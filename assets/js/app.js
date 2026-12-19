@@ -128,18 +128,20 @@
     missions: document.getElementById('mission-view'),
     weather: document.getElementById('weather-view'),
     airspace: document.getElementById('airspace-view'),
+    proximity: document.getElementById('proximity-view'),
     fleet: document.getElementById('fleet-view'),
     logbook: document.getElementById('logbook-view')
   };
-  let missionMap=null, airspaceMap=null, missionPolygon=null, missionMarkers=[], drawingMission=false, missionVertices=[];
+  let missionMap=null, airspaceMap=null, proximityMap=null, proximityMarker=null, proximityLayers=[], proximityPoint={latitude:activeLocation.latitude,longitude:activeLocation.longitude}, missionPolygon=null, missionMarkers=[], drawingMission=false, missionVertices=[];
   const showSection = (section) => {
     Object.entries(sectionViews).forEach(([key,view])=>{if(view)view.hidden=key!==section;});
     document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.dataset.section===section));
-    const labels={dashboard:'Condições de voo',missions:'Planejamento de missão',weather:'Meteorologia',airspace:'Mapa operacional',fleet:'Minha frota',logbook:'Diário de voo'};
+    const labels={dashboard:'Condições de voo',missions:'Planejamento de missão',weather:'Meteorologia avançada',airspace:'Inteligência de espaço aéreo',proximity:'Análise de proximidade',fleet:'Minha frota',logbook:'Diário de voo'};
     const title=document.querySelector('.breadcrumb strong');if(title)title.textContent=labels[section]||'Operações';
     if(window.innerWidth<=820)sidebar.classList.remove('open');
     if(section==='missions')initMissionMap();
     if(section==='airspace')initAirspaceMap();
+    if(section==='proximity')initProximityMap();
     window.scrollTo({top:0,behavior:'smooth'});
   };
   document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>showSection(button.dataset.section)));
@@ -336,6 +338,22 @@
     setText('humidity', 'Umidade ' + formatNumber(current.relative_humidity_2m) + '%');
     setText('rain-probability', formatNumber(hourly.precipitation_probability[index]) + '%');
     setText('precipitation', formatNumber(current.precipitation, 1) + ' mm precipitação');
+    const adv=(id,value)=>setText(id,value);
+    adv('adv-wind-10',formatNumber(current.wind_speed_10m)+' km/h');
+    adv('adv-dir-10','Direção '+formatNumber(current.wind_direction_10m)+'°');
+    adv('adv-wind-80',formatNumber(hourly.wind_speed_80m?.[index])+' km/h');
+    adv('adv-dir-80','Direção '+formatNumber(hourly.wind_direction_80m?.[index])+'°');
+    adv('adv-wind-120',formatNumber(hourly.wind_speed_120m?.[index])+' km/h');
+    adv('adv-dir-120','Direção '+formatNumber(hourly.wind_direction_120m?.[index])+'°');
+    adv('adv-gust',formatNumber(current.wind_gusts_10m)+' km/h');
+    adv('adv-rain',formatNumber(current.precipitation,1)+' mm');
+    adv('adv-rain-prob','Probabilidade '+formatNumber(hourly.precipitation_probability?.[index])+'%');
+    adv('adv-visibility',Number.isFinite(Number(current.visibility))?formatNumber(current.visibility/1000,1)+' km':'N/D');
+    adv('adv-cloud',formatNumber(current.cloud_cover)+'%');
+    adv('adv-uv','Índice UV '+formatNumber(current.uv_index,1));
+    adv('adv-temp',formatNumber(current.temperature_2m)+' °C');
+    adv('adv-humidity','Umidade '+formatNumber(current.relative_humidity_2m)+'%');
+    renderWeatherSnapshots();
     renderGenericAssessment(current, hourly, index);
     renderTwelveHourOutlook(hourly, index);
 
@@ -383,8 +401,8 @@
     const params = new URLSearchParams({
       latitude: activeLocation.latitude,
       longitude: activeLocation.longitude,
-      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-      hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,visibility,wind_speed_10m,wind_gusts_10m,wind_speed_80m,wind_speed_120m',
+      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,visibility,uv_index,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+      hourly: 'temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,visibility,uv_index,wind_speed_10m,wind_direction_10m,wind_gusts_10m,wind_speed_80m,wind_direction_80m,wind_speed_120m,wind_direction_120m',
       daily: 'sunrise,sunset',
       forecast_days: '2',
       timezone: 'America/Sao_Paulo',
@@ -481,6 +499,19 @@
   const downloadFile=(name,content,type)=>{const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   renderMissions();
 
+
+  const renderWeatherSnapshots=()=>{
+    const list=document.getElementById('weather-snapshot-list');if(!list)return;
+    const entries=store.get('weather-snapshots');list.replaceChildren();
+    if(!entries.length){list.textContent='Nenhum registro meteorológico salvo.';return;}
+    entries.slice(0,12).forEach(item=>{const row=document.createElement('div');row.className='window-result';const title=document.createElement('strong');title.textContent=item.name+' • '+new Date(item.savedAt).toLocaleString('pt-BR');const detail=document.createElement('span');detail.textContent='Local '+item.location.latitude.toFixed(5)+', '+item.location.longitude.toFixed(5)+' • Vento '+item.weather.wind+' km/h • Rajadas '+item.weather.gust+' km/h • Temperatura '+item.weather.temperature+' °C • Fonte Open-Meteo';row.append(title,detail);list.append(row);});
+  };
+  document.getElementById('weather-snapshot-save')?.addEventListener('click',()=>{
+    if(!lastWeather?.current){showToast('Atualize a previsão antes de registrar.');return;}
+    const c=lastWeather.current,name=document.getElementById('weather-snapshot-name').value.trim()||'Missão sem identificação';
+    const items=store.get('weather-snapshots');items.unshift({name,savedAt:new Date().toISOString(),location:{latitude:activeLocation.latitude,longitude:activeLocation.longitude},weather:{wind:Number(c.wind_speed_10m),gust:Number(c.wind_gusts_10m),temperature:Number(c.temperature_2m),precipitation:Number(c.precipitation),cloud:Number(c.cloud_cover)}});store.set('weather-snapshots',items.slice(0,100));renderWeatherSnapshots();showToast('Retrato meteorológico registrado neste dispositivo.');
+  });
+
   const evaluateWeatherWindow=()=>{
     const results=document.getElementById('weather-window-results');if(!lastWeather?.hourly){results.textContent='Previsão indisponível. Atualize as condições de voo.';return;}
     const minutes=Number(document.getElementById('weather-duration').value),buffer=Number(document.getElementById('weather-buffer').value)||0,needed=Math.ceil((minutes+buffer*2)/60),h=lastWeather.hourly,now=lastWeather.current.time;let start=h.time.findIndex(t=>t>=now);if(start<0)start=0;const windows=[];
@@ -490,8 +521,8 @@
   };
   document.getElementById('weather-window-calc')?.addEventListener('click',evaluateWeatherWindow);
 
-  const renderFleet=()=>{const list=document.getElementById('fleet-list');if(!list)return;const items=store.get('fleet');list.replaceChildren();if(!items.length){list.textContent='Nenhuma aeronave cadastrada.';return;}items.forEach((f,i)=>{const row=document.createElement('div');row.className='window-result';const title=document.createElement('strong');title.textContent=f.name+' ('+f.maker+')';const detail=document.createElement('span');detail.textContent='Autonomia observada: '+f.endurance+' min • '+(f.serial||'Sem identificação')+' • '+(f.maintenance||'Sem observações');const del=document.createElement('button');del.className='secondary-button';del.textContent='Excluir';del.onclick=()=>{const a=store.get('fleet');a.splice(i,1);store.set('fleet',a);renderFleet();};row.append(title,detail,del);list.append(row);});};
-  document.getElementById('fleet-add')?.addEventListener('click',()=>{const name=document.getElementById('fleet-name').value.trim(),maker=document.getElementById('fleet-maker').value.trim(),endurance=Number(document.getElementById('fleet-endurance').value);if(!name||!maker||!Number.isFinite(endurance)||endurance<=0){showToast('Informe modelo, fabricante e autonomia válida.');return;}const a=store.get('fleet');a.push({name,maker,endurance,serial:document.getElementById('fleet-serial').value.trim(),maintenance:document.getElementById('fleet-maintenance').value.trim(),createdAt:new Date().toISOString()});store.set('fleet',a);renderFleet();showToast('Aeronave cadastrada localmente.');});
+  const renderFleet=()=>{const list=document.getElementById('fleet-list');if(!list)return;const items=store.get('fleet');list.replaceChildren();if(!items.length){list.textContent='Nenhuma aeronave cadastrada.';return;}items.forEach((f,i)=>{const row=document.createElement('div');row.className='window-result';const title=document.createElement('strong');title.textContent=f.name+' ('+f.maker+')';const detail=document.createElement('span');const lim=f.limits||{};detail.textContent='Autonomia observada: '+f.endurance+' min • Vento: '+(lim.wind??'N/D')+' km/h • Rajada: '+(lim.gust??'N/D')+' km/h • Temperatura: '+(lim.temperatureMin??'N/D')+' a '+(lim.temperatureMax??'N/D')+' °C • Fonte: '+(lim.source||'Não informada')+' • '+(f.serial||'Sem identificação')+' • '+(f.maintenance||'Sem observações');const del=document.createElement('button');del.className='secondary-button';del.textContent='Excluir';del.onclick=()=>{const a=store.get('fleet');a.splice(i,1);store.set('fleet',a);renderFleet();};row.append(title,detail,del);list.append(row);});};
+  document.getElementById('fleet-add')?.addEventListener('click',()=>{const name=document.getElementById('fleet-name').value.trim(),maker=document.getElementById('fleet-maker').value.trim(),endurance=Number(document.getElementById('fleet-endurance').value);if(!name||!maker||!Number.isFinite(endurance)||endurance<=0){showToast('Informe modelo, fabricante e autonomia válida.');return;}const a=store.get('fleet');const optionalNumber=id=>{const raw=document.getElementById(id).value;return raw===''?null:Number(raw);};const profile={name,maker,endurance,serial:document.getElementById('fleet-serial').value.trim(),maintenance:document.getElementById('fleet-maintenance').value.trim(),limits:{wind:optionalNumber('fleet-wind-limit'),gust:optionalNumber('fleet-gust-limit'),temperatureMin:optionalNumber('fleet-temp-min'),temperatureMax:optionalNumber('fleet-temp-max'),source:document.getElementById('fleet-limit-source').value.trim()},createdAt:new Date().toISOString()};a.push(profile);store.set('fleet',a);renderFleet();showToast('Aeronave cadastrada localmente.');});
   renderFleet();
   const renderLog=()=>{const list=document.getElementById('log-list');if(!list)return;const a=store.get('logbook');list.replaceChildren();if(!a.length){list.textContent='Nenhum voo registrado.';return;}a.slice().reverse().forEach(item=>{const row=document.createElement('div');row.className='window-result';const strong=document.createElement('strong');strong.textContent=item.date+' • '+item.aircraft+' • '+item.duration+' min';const span=document.createElement('span');span.textContent=item.location+' • '+item.notes;row.append(strong,span);list.append(row);});};
   document.getElementById('log-add')?.addEventListener('click',()=>{const date=document.getElementById('log-date').value,aircraft=document.getElementById('log-aircraft').value.trim(),duration=Number(document.getElementById('log-duration').value);if(!date||!aircraft||!duration||duration<1){showToast('Informe data, aeronave e duração.');return;}const a=store.get('logbook');a.push({date,aircraft,duration,location:document.getElementById('log-location').value.trim(),notes:document.getElementById('log-notes').value.trim()});store.set('logbook',a);renderLog();showToast('Voo registrado.');});
@@ -565,6 +596,51 @@
     updateAirspaceLocation(false);
     setTimeout(()=>airspaceMap.invalidateSize(),150);
   };
+
+
+  let proximityResults=[];
+  const initProximityMap=()=>{
+    const el=document.getElementById('proximity-map');if(!el||proximityMap||!window.L)return;
+    proximityMap=L.map(el).setView([proximityPoint.latitude,proximityPoint.longitude],14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(proximityMap);
+    proximityMarker=L.marker([proximityPoint.latitude,proximityPoint.longitude]).addTo(proximityMap).bindPopup('Ponto de referência');
+    proximityMap.on('click',event=>{proximityPoint={latitude:event.latlng.lat,longitude:event.latlng.lng};proximityMarker.setLatLng(event.latlng);renderProximityPoint();});
+    setTimeout(()=>proximityMap.invalidateSize(),150);
+  };
+  const renderProximityPoint=()=>setText('proximity-point-label','Ponto: '+proximityPoint.latitude.toFixed(6)+', '+proximityPoint.longitude.toFixed(6));
+  const geoDistance=(a,b)=>{
+    const rad=x=>x*Math.PI/180,R=6371000,dLat=rad(b.latitude-a.latitude),dLon=rad(b.longitude-a.longitude);
+    const h=Math.sin(dLat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dLon/2)**2;
+    return 2*R*Math.asin(Math.sqrt(h));
+  };
+  const proximityIcon=(kind)=>kind==='Aeródromo/heliponto'?'✈':kind==='Linha elétrica'?'⚡':kind==='Hospital'?'✚':'▰';
+  const searchProximity=async()=>{
+    const radius=Number(document.getElementById('proximity-radius').value),lat=proximityPoint.latitude,lon=proximityPoint.longitude;
+    const output=document.getElementById('proximity-results');output.replaceChildren();setText('proximity-status','Consultando OpenStreetMap, aguarde...');
+    const query='[out:json][timeout:25];(nwr["aeroway"~"aerodrome|heliport|helipad"](around:'+radius+','+lat+','+lon+');nwr["power"="line"](around:'+radius+','+lat+','+lon+');nwr["amenity"="hospital"](around:'+radius+','+lat+','+lon+'););out center tags;';
+    try{
+      const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});
+      if(!response.ok)throw new Error('Overpass respondeu HTTP '+response.status);
+      const data=await response.json();proximityResults=(data.elements||[]).map(item=>{
+        const p=item.lat&&item.lon?{latitude:item.lat,longitude:item.lon}:item.center?{latitude:item.center.lat,longitude:item.center.lon}:null;if(!p)return null;
+        const tags=item.tags||{},kind=tags.aeroway?'Aeródromo/heliponto':tags.power==='line'?'Linha elétrica':tags.amenity==='hospital'?'Hospital':'Outro';
+        return {id:item.type+'/'+item.id,name:tags.name||tags['name:pt']||kind,kind,distance:geoDistance({latitude:lat,longitude:lon},p),latitude:p.latitude,longitude:p.longitude,source:'OpenStreetMap'};
+      }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,100);
+      proximityLayers.forEach(layer=>proximityMap?.removeLayer(layer));proximityLayers=[];
+      proximityResults.forEach(item=>{const marker=L.circleMarker([item.latitude,item.longitude],{radius:6,weight:2}).addTo(proximityMap).bindPopup('<strong>'+escapeMapText(item.name)+'</strong><br>'+item.kind+'<br>'+Math.round(item.distance)+' m');proximityLayers.push(marker);});
+      output.replaceChildren();
+      if(!proximityResults.length){output.textContent='Nenhum elemento correspondente foi retornado neste raio. Isso não comprova ausência de obstáculos ou restrições.';}
+      proximityResults.slice(0,50).forEach(item=>{const row=document.createElement('div');row.className='window-result';const title=document.createElement('strong');title.textContent=proximityIcon(item.kind)+' '+item.name;const detail=document.createElement('span');detail.textContent=item.kind+' • '+Math.round(item.distance)+' m do ponto • '+item.latitude.toFixed(5)+', '+item.longitude.toFixed(5)+' • '+item.source;row.append(title,detail);output.append(row);});
+      setText('proximity-status',proximityResults.length+' elemento(s) retornado(s), ordenados por distância. Exibindo até 50 na lista.');
+    }catch(error){setText('proximity-status','Consulta indisponível: '+error.message);output.textContent='Não foi possível consultar o serviço cartográfico. Tente novamente mais tarde. A falha não significa ausência de elementos próximos.';}
+  };
+  const escapeMapText=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  document.getElementById('proximity-search')?.addEventListener('click',searchProximity);
+  document.getElementById('proximity-locate')?.addEventListener('click',()=>{
+    if(!navigator.geolocation){showToast('Geolocalização indisponível.');return;}
+    navigator.geolocation.getCurrentPosition(({coords})=>{proximityPoint={latitude:coords.latitude,longitude:coords.longitude};initProximityMap();proximityMap?.setView([coords.latitude,coords.longitude],15);proximityMarker?.setLatLng([coords.latitude,coords.longitude]);renderProximityPoint();},()=>showToast('Não foi possível obter a localização.'),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  });
+  renderProximityPoint();
 
   renderKp();
   loadWeather();
