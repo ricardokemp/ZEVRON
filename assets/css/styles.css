@@ -220,3 +220,9 @@
 :root[data-theme="light"] .advanced-weather-grid>div{background:#f2f5f9;border-color:#c7d2df}
 @media(max-width:850px){.advanced-weather-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.advanced-weather-grid>div{padding:10px}.advanced-weather-grid strong{font-size:17px}.proximity-radius-label{width:100%;justify-content:space-between}.proximity-radius-label select{flex:1}}
+
+.proximity-data-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px;padding:10px;border:1px dashed var(--line);border-radius:9px}
+.proximity-file-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin:0!important}
+.proximity-data-tools .secondary-button{margin:0!important}
+.proximity-data-tools .map-note{flex:1 1 100%;margin:0}
+@media(max-width:600px){.proximity-data-tools>*{width:100%;text-align:center}.proximity-data-tools .map-note{text-align:left}}
