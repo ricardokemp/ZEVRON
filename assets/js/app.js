@@ -94,7 +94,7 @@
     const light = root.dataset.theme === 'light';
     themeButton.textContent = light ? '☾' : '☼';
     themeButton.setAttribute('aria-label', light ? 'Ativar tema escuro' : 'Ativar tema claro');
-    document.querySelector('meta[name="theme-color"]').content = light ? '#f2f5f8' : '#101722';
+    document.querySelector('meta[name="theme-color"]').content = light ? '#e9eef4' : '#101722';
   };
   themeButton.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
