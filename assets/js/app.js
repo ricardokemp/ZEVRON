@@ -20,17 +20,31 @@
   const formatNumber = (value, digits = 0) =>
     Number.isFinite(Number(value)) ? Number(value).toFixed(digits).replace('.', ',') : '--';
 
-  let lastPositionAccuracy = null;
-
   const renderPositionAccuracy = (accuracy) => {
+    const valueElement = document.getElementById('position-accuracy');
     if (!Number.isFinite(accuracy) || accuracy <= 0) {
       setText('position-accuracy', 'N/D');
       setText('position-detail', 'Precisão não informada pelo dispositivo');
+      if (valueElement) delete valueElement.dataset.level;
       return;
     }
-    lastPositionAccuracy = accuracy;
+
+    let level;
+    let description;
+    if (accuracy <= 5) {
+      level = 'high';
+      description = 'Alta precisão posicional';
+    } else if (accuracy <= 15) {
+      level = 'moderate';
+      description = 'Precisão posicional moderada';
+    } else {
+      level = 'low';
+      description = 'Precisão posicional reduzida';
+    }
+
     setText('position-accuracy', '±' + formatNumber(accuracy, 0) + ' m');
-    setText('position-detail', 'Precisão reportada pelo navegador, não mede C/N0 ou bloqueio');
+    setText('position-detail', description + ', estimativa do navegador');
+    if (valueElement) valueElement.dataset.level = level;
   };
 
   const renderKp = async () => {
@@ -388,22 +402,25 @@
     }
     label.textContent = 'Obtendo localização...';
     navigator.geolocation.getCurrentPosition(({ coords }) => {
+      renderPositionAccuracy(coords.accuracy);
       activeLocation = {
         latitude: coords.latitude,
         longitude: coords.longitude,
         label: coords.latitude.toFixed(4) + ', ' + coords.longitude.toFixed(4)
       };
+      label.textContent = 'Localização atualizada';
       setText('weather-location', 'Buscando previsão para sua localização...');
       loadWeather();
     }, (error) => {
-      label.textContent = activeLocation.label;
+      label.textContent = 'Minha localização';
+      renderPositionAccuracy(NaN);
       const messages = {
         1: 'Permita o acesso à localização no navegador.',
         2: 'Não foi possível determinar sua localização.',
         3: 'A solicitação de localização expirou.'
       };
       showToast(messages[error.code] || 'Não foi possível obter sua localização.');
-    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   });
 
     document.getElementById('fleet-config-button')?.addEventListener('click', () =>
