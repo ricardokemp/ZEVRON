@@ -18,6 +18,11 @@ Abra http://localhost:8080/.
 
 ## Recursos disponíveis
 
+- Planejamento de missão com desenho de polígono em mapa, estimativa geométrica, bateria, fotos e exportação JSON.
+- Comparação de janelas meteorológicas contínuas de 30, 60 ou 90 minutos.
+- Mapa de referência operacional com atalhos para fontes oficiais DECEA e AISWEB, sem alegar dados aeronáuticos em tempo real.
+- Cadastro local de frota e diário de voo, com exportação CSV.
+
 - Planejador de missão em grade com estimativa de área, linhas, percurso, duração, fotos e margem de bateria.
 - Salvamento local de até 20 planejamentos e exportação em JSON.
 
