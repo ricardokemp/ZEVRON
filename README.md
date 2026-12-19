@@ -20,7 +20,7 @@ Abra http://localhost:8080/.
 
 - Planejamento de missão com desenho de polígono em mapa, estimativa geométrica, bateria, fotos e exportação JSON.
 - Comparação de janelas meteorológicas contínuas de 30, 60 ou 90 minutos.
-- Mapa de referência operacional com atalhos para fontes oficiais DECEA e AISWEB, sem alegar dados aeronáuticos em tempo real.
+- Módulo de inteligência de espaço aéreo com acesso ao DASA, SARPAS e AISWEB, localização de referência e checklist local de verificações oficiais.
 - Cadastro local de frota e diário de voo, com exportação CSV.
 
 - Planejador de missão em grade com estimativa de área, linhas, percurso, duração, fotos e margem de bateria.
@@ -42,3 +42,6 @@ O diagnóstico operacional e o índice geomagnético Kp ainda não estão integr
 ## Dependências externas
 
 A consulta meteorológica utiliza a API Open-Meteo. Verifique os termos de uso, limites e requisitos de atribuição, especialmente antes de uso comercial.
+
+
+O módulo de espaço aéreo não consome diretamente camadas aeronáuticas nem NOTAM. A análise oficial deve ser realizada no DASA, AISWEB e SARPAS. O checklist é apenas um registro local das verificações feitas pelo operador.
