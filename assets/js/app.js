@@ -90,12 +90,12 @@
     let index = hourly.time.findIndex((time) => time >= currentTime);
     if (index < 0) index = 0;
 
-    setText('wind-speed', formatNumber(current.wind_speed_10m));
+    setText('wind-speed', formatNumber(current.wind_speed_10m) + ' km/h');
     setText('wind-gust', formatNumber(current.wind_gusts_10m) + ' km/h');
-    setText('temperature', formatNumber(current.temperature_2m));
+    setText('temperature', formatNumber(current.temperature_2m) + '°C');
     setText('temperature-secondary', formatNumber(current.temperature_2m) + ' °C');
-    setText('cloud-cover', formatNumber(current.cloud_cover));
-    setText('visibility', Number.isFinite(Number(current.visibility)) ? formatNumber(current.visibility / 1000, 1) : '--');
+    setText('cloud-cover', formatNumber(current.cloud_cover) + '%');
+    setText('visibility', Number.isFinite(Number(current.visibility)) ? formatNumber(current.visibility / 1000, 1) + ' km' : '-- km');
     setText('current-weather-label', weatherCode(current.weather_code)[1]);
     setText('current-weather-icon', weatherCode(current.weather_code)[0]);
     setText('current-weather-detail', 'Sensação térmica de ' + formatNumber(current.apparent_temperature) + ' °C, umidade de ' + formatNumber(current.relative_humidity_2m) + '%.');
@@ -103,13 +103,14 @@
     const compass = document.getElementById('wind-compass');
     if (Number.isFinite(direction) && compass) compass.style.transform = 'rotate(' + direction + 'deg)';
     setText('wind-direction', Number.isFinite(direction) ? direction.toFixed(0) + '° ' + (['N','NE','L','SE','S','SO','O','NO'][Math.round(direction / 45) % 8]) : '--');
+    if (compass) compass.textContent = '➤';
     const rainBar = document.getElementById('rain-progress'); if (rainBar) rainBar.style.width = Math.max(0, Math.min(100, Number(hourly.precipitation_probability[index]) || 0)) + '%';
     const cloudBar = document.getElementById('cloud-progress'); if (cloudBar) cloudBar.style.width = Math.max(0, Math.min(100, Number(current.cloud_cover) || 0)) + '%';
     const visibilityBar = document.getElementById('visibility-progress'); if (visibilityBar) visibilityBar.style.width = Math.max(0, Math.min(100, (Number(current.visibility) || 0) / 10000 * 100)) + '%';
     setText('feels-like', 'Sensação térmica: ' + formatNumber(current.apparent_temperature) + ' °C');
-    setText('humidity', formatNumber(current.relative_humidity_2m) + '%');
-    setText('rain-probability', formatNumber(hourly.precipitation_probability[index]));
-    setText('precipitation', formatNumber(current.precipitation, 1) + ' mm');
+    setText('humidity', 'Umidade ' + formatNumber(current.relative_humidity_2m) + '%');
+    setText('rain-probability', formatNumber(hourly.precipitation_probability[index]) + '%');
+    setText('precipitation', formatNumber(current.precipitation, 1) + ' mm precipitação');
 
     updateWindBar(10, current.wind_speed_10m);
     updateWindBar(80, hourly.wind_speed_80m?.[index]);
@@ -145,7 +146,7 @@
       hour: '2-digit', minute: '2-digit'
     }).format(new Date()));
     const notice = document.getElementById('weather-notice');
-    notice.innerHTML = '<strong>Dados meteorológicos reais conectados.</strong> Previsões são estimativas de modelos e podem divergir das condições locais. Não substituem avaliação do local, regras aeronáuticas, NOTAM ou limites do fabricante, nem autorizam um voo.';
+    if (notice) notice.innerHTML = '<strong>Dados meteorológicos reais conectados.</strong> Previsões são estimativas de modelos e podem divergir das condições locais. Não substituem avaliação do local, regras aeronáuticas, NOTAM ou limites do fabricante, nem autorizam um voo.';
   };
 
   const loadWeather = async () => {
@@ -156,6 +157,7 @@
       longitude: activeLocation.longitude,
       current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
       hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,visibility,wind_speed_10m,wind_gusts_10m,wind_speed_80m,wind_speed_120m',
+      daily: 'sunrise,sunset',
       forecast_days: '2',
       timezone: 'America/Sao_Paulo',
       wind_speed_unit: 'kmh'
@@ -168,6 +170,9 @@
       if (!response.ok) throw new Error('Serviço meteorológico respondeu com HTTP ' + response.status + '.');
       const data = await response.json();
       renderWeather(data);
+      const fmtSun = (value) => value && value[0] ? value[0].slice(11,16) : '--:--';
+      setText('sunrise', 'Nascer ' + fmtSun(data.daily?.sunrise));
+      setText('sunset', 'Pôr ' + fmtSun(data.daily?.sunset));
     } catch (error) {
       setText('weather-status', 'SEM CONEXÃO');
       setText('forecast-updated', 'DADOS INDISPONÍVEIS');
