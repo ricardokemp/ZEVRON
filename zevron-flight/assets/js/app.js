@@ -1,0 +1,17 @@
+(() => {
+const root=document.documentElement,toast=document.getElementById('toast');let toastTimer;
+const showToast=(message)=>{toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2800);};
+const savedTheme=localStorage.getItem('zevron-flight-theme');if(savedTheme==='light'||savedTheme==='dark')root.dataset.theme=savedTheme;
+const themeButton=document.getElementById('theme-toggle');
+const updateThemeButton=()=>{const light=root.dataset.theme==='light';themeButton.textContent=light?'☾':'☼';themeButton.setAttribute('aria-label',light?'Ativar tema escuro':'Ativar tema claro');document.querySelector('meta[name="theme-color"]').content=light?'#f2f5f8':'#101722';};
+themeButton.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';localStorage.setItem('zevron-flight-theme',root.dataset.theme);updateThemeButton();});updateThemeButton();
+const updateClock=()=>{const now=new Date();document.getElementById('clock').textContent=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);document.getElementById('today-date').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now);};
+updateClock();setInterval(updateClock,1000);
+const sidebar=document.getElementById('sidebar');document.getElementById('menu-toggle').addEventListener('click',()=>sidebar.classList.toggle('open'));
+document.addEventListener('click',(event)=>{if(window.innerWidth<=820&&sidebar.classList.contains('open')&&!sidebar.contains(event.target)&&!event.target.closest('#menu-toggle'))sidebar.classList.remove('open');});
+document.querySelectorAll('.nav-item').forEach((button)=>button.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach((item)=>item.classList.remove('active'));button.classList.add('active');if(button.dataset.section!=='dashboard')showToast('Este módulo será desenvolvido na próxima etapa.');if(window.innerWidth<=820)sidebar.classList.remove('open');}));
+document.getElementById('locate-button').addEventListener('click',()=>{const label=document.getElementById('location-label');if(!('geolocation'in navigator)){showToast('Geolocalização não disponível neste navegador.');return;}label.textContent='Obtendo localização...';navigator.geolocation.getCurrentPosition(({coords})=>{label.textContent=coords.latitude.toFixed(4)+', '+coords.longitude.toFixed(4);showToast('Localização obtida. Os dados meteorológicos ainda são demonstrativos.');},(error)=>{label.textContent='Definir minha localização';const messages={1:'Permita o acesso à localização no navegador.',2:'Não foi possível determinar sua localização.',3:'A solicitação de localização expirou.'};showToast(messages[error.code]||'Não foi possível obter a localização.');},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
+document.getElementById('fleet-button').addEventListener('click',()=>showToast('O cadastro de drones será implementado na próxima etapa.'));
+document.getElementById('drone-select').addEventListener('change',(event)=>{if(event.target.value!=='generic')showToast('Seleção registrada nesta demonstração. Os perfis técnicos serão adicionados depois.');});
+if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
