@@ -20,7 +20,9 @@ Abra http://localhost:8080/.
 
 - Planejamento de missão com desenho de polígono em mapa, estimativa geométrica, bateria, fotos e exportação JSON.
 - Comparação de janelas meteorológicas contínuas de 30, 60 ou 90 minutos.
-- Módulo de inteligência de espaço aéreo com acesso ao DASA, SARPAS e AISWEB, localização de referência e checklist local de verificações oficiais.
+- Inteligência de espaço aéreo com acesso ao DASA, SARPAS e AISWEB, localização de referência e checklist local.
+- Meteorologia avançada com perfil de vento em 10, 80 e 120 m, rajadas, direção, precipitação, visibilidade, nebulosidade, UV e registro local de retratos meteorológicos por missão.
+- Análise de proximidade com consulta cartográfica colaborativa do OpenStreetMap para aeródromos/helipontos, linhas elétricas e hospitais, com distância aproximada e raio configurável.
 - Cadastro local de frota e diário de voo, com exportação CSV.
 
 - Planejador de missão em grade com estimativa de área, linhas, percurso, duração, fotos e margem de bateria.
@@ -45,3 +47,12 @@ A consulta meteorológica utiliza a API Open-Meteo. Verifique os termos de uso, 
 
 
 O módulo de espaço aéreo não consome diretamente camadas aeronáuticas nem NOTAM. A análise oficial deve ser realizada no DASA, AISWEB e SARPAS. O checklist é apenas um registro local das verificações feitas pelo operador.
+
+
+## Meteorologia avançada e proximidade
+
+A meteorologia avançada amplia as variáveis solicitadas à Open-Meteo e permite registrar snapshots locais associados a uma identificação de missão. O registro captura somente a previsão disponível no momento em que o operador o salva, sem reconstruir condições passadas. Limites técnicos de aeronaves podem ser cadastrados na frota somente quando houver referência documental do fabricante.
+
+A análise de proximidade consulta objetos mapeados no OpenStreetMap por meio do serviço público Overpass API. A cobertura depende das contribuições cartográficas e pode estar incompleta, desatualizada ou sujeita a indisponibilidade e limites de uso. Distâncias são aproximadas até a coordenada representativa do objeto. Proximidade não determina, por si só, proibição ou autorização de voo.
+
+O mapa de fundo utiliza tiles do OpenStreetMap, sujeitos à política de uso do serviço. A aplicação não promete disponibilidade ilimitada nem funcionamento cartográfico offline.
