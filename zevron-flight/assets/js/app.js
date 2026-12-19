@@ -1,17 +1,205 @@
 (() => {
-const root=document.documentElement,toast=document.getElementById('toast');let toastTimer;
-const showToast=(message)=>{toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2800);};
-const savedTheme=localStorage.getItem('zevron-flight-theme');if(savedTheme==='light'||savedTheme==='dark')root.dataset.theme=savedTheme;
-const themeButton=document.getElementById('theme-toggle');
-const updateThemeButton=()=>{const light=root.dataset.theme==='light';themeButton.textContent=light?'☾':'☼';themeButton.setAttribute('aria-label',light?'Ativar tema escuro':'Ativar tema claro');document.querySelector('meta[name="theme-color"]').content=light?'#f2f5f8':'#101722';};
-themeButton.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';localStorage.setItem('zevron-flight-theme',root.dataset.theme);updateThemeButton();});updateThemeButton();
-const updateClock=()=>{const now=new Date();document.getElementById('clock').textContent=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);document.getElementById('today-date').textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(now);};
-updateClock();setInterval(updateClock,1000);
-const sidebar=document.getElementById('sidebar');document.getElementById('menu-toggle').addEventListener('click',()=>sidebar.classList.toggle('open'));
-document.addEventListener('click',(event)=>{if(window.innerWidth<=820&&sidebar.classList.contains('open')&&!sidebar.contains(event.target)&&!event.target.closest('#menu-toggle'))sidebar.classList.remove('open');});
-document.querySelectorAll('.nav-item').forEach((button)=>button.addEventListener('click',()=>{document.querySelectorAll('.nav-item').forEach((item)=>item.classList.remove('active'));button.classList.add('active');if(button.dataset.section!=='dashboard')showToast('Este módulo será desenvolvido na próxima etapa.');if(window.innerWidth<=820)sidebar.classList.remove('open');}));
-document.getElementById('locate-button').addEventListener('click',()=>{const label=document.getElementById('location-label');if(!('geolocation'in navigator)){showToast('Geolocalização não disponível neste navegador.');return;}label.textContent='Obtendo localização...';navigator.geolocation.getCurrentPosition(({coords})=>{label.textContent=coords.latitude.toFixed(4)+', '+coords.longitude.toFixed(4);showToast('Localização obtida. Os dados meteorológicos ainda são demonstrativos.');},(error)=>{label.textContent='Definir minha localização';const messages={1:'Permita o acesso à localização no navegador.',2:'Não foi possível determinar sua localização.',3:'A solicitação de localização expirou.'};showToast(messages[error.code]||'Não foi possível obter a localização.');},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
-document.getElementById('fleet-button').addEventListener('click',()=>showToast('O cadastro de drones será implementado na próxima etapa.'));
-document.getElementById('drone-select').addEventListener('change',(event)=>{if(event.target.value!=='generic')showToast('Seleção registrada nesta demonstração. Os perfis técnicos serão adicionados depois.');});
-if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  'use strict';
+
+  const root = document.documentElement;
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  let activeLocation = { latitude: -23.4543, longitude: -46.5337, label: 'Guarulhos, SP' };
+  let lastWeather = null;
+
+  const showToast = (message) => {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  };
+  const setText = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+  };
+  const formatNumber = (value, digits = 0) =>
+    Number.isFinite(Number(value)) ? Number(value).toFixed(digits).replace('.', ',') : '--';
+
+  const savedTheme = localStorage.getItem('zevron-flight-theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
+  const themeButton = document.getElementById('theme-toggle');
+  const updateThemeButton = () => {
+    const light = root.dataset.theme === 'light';
+    themeButton.textContent = light ? '☾' : '☼';
+    themeButton.setAttribute('aria-label', light ? 'Ativar tema escuro' : 'Ativar tema claro');
+    document.querySelector('meta[name="theme-color"]').content = light ? '#f2f5f8' : '#101722';
+  };
+  themeButton.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('zevron-flight-theme', root.dataset.theme);
+    updateThemeButton();
+  });
+  updateThemeButton();
+
+  const updateClock = () => {
+    const now = new Date();
+    setText('clock', new Intl.DateTimeFormat('pt-BR', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    }).format(now));
+    setText('today-date', new Intl.DateTimeFormat('pt-BR', {
+      weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+    }).format(now));
+  };
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  const sidebar = document.getElementById('sidebar');
+  document.getElementById('menu-toggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+  document.addEventListener('click', (event) => {
+    if (window.innerWidth <= 820 && sidebar.classList.contains('open') &&
+        !sidebar.contains(event.target) && !event.target.closest('#menu-toggle')) {
+      sidebar.classList.remove('open');
+    }
+  });
+  document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    button.classList.add('active');
+    if (button.dataset.section !== 'dashboard') showToast('Este módulo será desenvolvido na próxima etapa.');
+    if (window.innerWidth <= 820) sidebar.classList.remove('open');
+  }));
+
+  const weatherCode = (code) => {
+    if (code === 0) return ['☀', 'Céu limpo'];
+    if ([1, 2].includes(code)) return ['⛅', 'Parcialmente nublado'];
+    if (code === 3) return ['☁', 'Nublado'];
+    if ([45, 48].includes(code)) return ['〰', 'Neblina'];
+    if ([51, 53, 55, 56, 57].includes(code)) return ['☂', 'Garoa'];
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return ['🌧', 'Chuva'];
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return ['❄', 'Neve'];
+    if ([95, 96, 99].includes(code)) return ['⛈', 'Trovoada'];
+    return ['◌', 'Condição indisponível'];
+  };
+
+  const updateWindBar = (height, value) => {
+    setText('wind-' + height, formatNumber(value));
+    const bar = document.getElementById('wind-bar-' + height);
+    if (bar) bar.style.width = Number.isFinite(Number(value)) ? Math.min(100, Math.max(0, Number(value) / 40 * 100)) + '%' : '0%';
+  };
+
+  const renderWeather = (data) => {
+    if (!data || !data.current || !data.hourly) throw new Error('A resposta meteorológica veio incompleta.');
+    lastWeather = data;
+    const current = data.current;
+    const hourly = data.hourly;
+    const currentTime = current.time || new Date().toISOString().slice(0, 16);
+    let index = hourly.time.findIndex((time) => time >= currentTime);
+    if (index < 0) index = 0;
+
+    setText('wind-speed', formatNumber(current.wind_speed_10m));
+    setText('wind-gust', formatNumber(current.wind_gusts_10m) + ' km/h');
+    setText('temperature', formatNumber(current.temperature_2m));
+    setText('feels-like', 'Sensação térmica: ' + formatNumber(current.apparent_temperature) + ' °C');
+    setText('humidity', formatNumber(current.relative_humidity_2m) + '%');
+    setText('rain-probability', formatNumber(hourly.precipitation_probability[index]));
+    setText('precipitation', formatNumber(current.precipitation, 1) + ' mm');
+
+    updateWindBar(10, current.wind_speed_10m);
+    updateWindBar(80, hourly.wind_speed_80m?.[index]);
+    updateWindBar(120, hourly.wind_speed_120m?.[index]);
+
+    const forecast = document.getElementById('hourly-forecast');
+    forecast.replaceChildren();
+    let shown = 0;
+    for (let i = index; i < hourly.time.length && shown < 6; i++) {
+      if (i > index && !hourly.time[i].endsWith(':00')) continue;
+      const [symbol] = weatherCode(hourly.weather_code[i]);
+      const time = i === index ? 'AGORA' : hourly.time[i].slice(11, 16);
+      const item = document.createElement('div');
+      const label = document.createElement('small');
+      label.textContent = time;
+      const icon = document.createElement('span');
+      icon.className = 'weather-symbol';
+      icon.textContent = symbol;
+      icon.setAttribute('aria-hidden', 'true');
+      const temperature = document.createElement('strong');
+      temperature.textContent = formatNumber(hourly.temperature_2m[i]) + '°';
+      const wind = document.createElement('small');
+      wind.textContent = formatNumber(hourly.wind_speed_10m[i]) + ' km/h';
+      item.append(label, icon, temperature, wind);
+      forecast.append(item);
+      shown++;
+    }
+
+    setText('weather-location', 'Previsão para ' + activeLocation.label);
+    setText('location-label', activeLocation.label);
+    setText('weather-status', 'DADOS ATUALIZADOS');
+    setText('forecast-updated', 'ATUALIZADO ' + new Intl.DateTimeFormat('pt-BR', {
+      hour: '2-digit', minute: '2-digit'
+    }).format(new Date()));
+    const notice = document.getElementById('weather-notice');
+    notice.innerHTML = '<strong>Dados meteorológicos reais conectados.</strong> Previsões são estimativas de modelos e podem divergir das condições locais. Não substituem avaliação do local, regras aeronáuticas, NOTAM ou limites do fabricante, nem autorizam um voo.';
+  };
+
+  const loadWeather = async () => {
+    setText('weather-status', 'ATUALIZANDO');
+    setText('forecast-updated', 'CONSULTANDO PREVISÃO');
+    const params = new URLSearchParams({
+      latitude: activeLocation.latitude,
+      longitude: activeLocation.longitude,
+      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+      hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_speed_80m,wind_speed_120m',
+      forecast_days: '2',
+      timezone: 'America/Sao_Paulo',
+      wind_speed_unit: 'kmh'
+    });
+    try {
+      const response = await fetch('https://api.open-meteo.com/v1/forecast?' + params.toString(), {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      if (!response.ok) throw new Error('Serviço meteorológico respondeu com HTTP ' + response.status + '.');
+      const data = await response.json();
+      renderWeather(data);
+    } catch (error) {
+      setText('weather-status', 'SEM CONEXÃO');
+      setText('forecast-updated', 'DADOS INDISPONÍVEIS');
+      const notice = document.getElementById('weather-notice');
+      notice.innerHTML = '<strong>Não foi possível atualizar a meteorologia.</strong> Verifique sua conexão e tente novamente. Nenhum valor demonstrativo será exibido como se fosse real.';
+      showToast(error.message || 'Falha ao consultar a previsão meteorológica.');
+    }
+  };
+
+  document.getElementById('locate-button').addEventListener('click', () => {
+    const label = document.getElementById('location-label');
+    if (!('geolocation' in navigator)) {
+      showToast('Geolocalização não disponível neste navegador.');
+      return;
+    }
+    label.textContent = 'Obtendo localização...';
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      activeLocation = {
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+        label: coords.latitude.toFixed(4) + ', ' + coords.longitude.toFixed(4)
+      };
+      setText('weather-location', 'Buscando previsão para sua localização...');
+      loadWeather();
+    }, (error) => {
+      label.textContent = activeLocation.label;
+      const messages = {
+        1: 'Permita o acesso à localização no navegador.',
+        2: 'Não foi possível determinar sua localização.',
+        3: 'A solicitação de localização expirou.'
+      };
+      showToast(messages[error.code] || 'Não foi possível obter sua localização.');
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+  });
+
+  document.getElementById('fleet-button').addEventListener('click', () =>
+    showToast('O cadastro de drones será implementado na próxima etapa.'));
+  document.getElementById('drone-select').addEventListener('change', (event) => {
+    if (event.target.value !== 'generic') showToast('O cadastro técnico da aeronave será implementado na próxima etapa.');
+  });
+
+  loadWeather();
+  setInterval(loadWeather, 15 * 60 * 1000);
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
 })();
