@@ -18,6 +18,9 @@ Abra http://localhost:8080/.
 
 ## Recursos disponíveis
 
+- Planejador de missão em grade com estimativa de área, linhas, percurso, duração, fotos e margem de bateria.
+- Salvamento local de até 20 planejamentos e exportação em JSON.
+
 - Dashboard responsivo para celular, tablet e computador.
 - Tema claro e escuro.
 - Localização pelo navegador.
