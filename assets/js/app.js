@@ -160,6 +160,69 @@
     }
   };
 
+  const renderTwelveHourOutlook = (hourly, startIndex) => {
+    const timeline = document.getElementById('window-timeline');
+    const overview = document.getElementById('window-overview');
+    if (!timeline || !overview) return;
+    const hours = [];
+    const severity = { favorable: 0, attention: 1, adverse: 2 };
+    const label = { favorable: 'MENOS ALERTAS', attention: 'ATENÇÃO', adverse: 'DESFAVORÁVEL', unknown: 'SEM DADOS' };
+    const count = Math.min(12, hourly.time?.length - startIndex || 0);
+
+    for (let offset = 0; offset < count; offset++) {
+      const i = startIndex + offset;
+      const wind = Number(hourly.wind_speed_10m?.[i]);
+      const gust = Number(hourly.wind_gusts_10m?.[i]);
+      const rainChance = Number(hourly.precipitation_probability?.[i]);
+      const precipitation = Number(hourly.precipitation?.[i]);
+      const checks = [];
+      if (Number.isFinite(wind)) checks.push(wind < 20 ? 'favorable' : wind <= 30 ? 'attention' : 'adverse');
+      if (Number.isFinite(gust)) checks.push(gust < 30 ? 'favorable' : gust <= 40 ? 'attention' : 'adverse');
+      if (Number.isFinite(rainChance)) checks.push(rainChance < 20 ? 'favorable' : rainChance <= 50 ? 'attention' : 'adverse');
+      if (Number.isFinite(precipitation)) checks.push(precipitation <= 0 ? 'favorable' : precipitation <= 1 ? 'attention' : 'adverse');
+      const status = checks.length ? checks.reduce((worst, item) => severity[item] > severity[worst] ? item : worst, 'favorable') : 'unknown';
+      hours.push({ index: i, time: hourly.time[i], status, wind, gust, rainChance, precipitation, weatherCode: hourly.weather_code?.[i], temperature: hourly.temperature_2m?.[i], score: checks.length ? checks.reduce((sum, item) => sum + severity[item], 0) / checks.length : Infinity });
+    }
+
+    timeline.replaceChildren();
+    if (!hours.length) {
+      timeline.innerHTML = '<div class="window-empty">Não há dados suficientes para as próximas horas.</div>';
+      overview.className = 'window-overview unknown';
+      overview.replaceChildren();
+      const title = document.createElement('strong'); title.textContent = 'Tendência indisponível';
+      const detail = document.createElement('span'); detail.textContent = 'A previsão horária não retornou dados para o período solicitado.';
+      overview.append(title, detail);
+      return;
+    }
+
+    const valid = hours.filter(hour => Number.isFinite(hour.score));
+    const best = valid.length ? valid.reduce((a, b) => b.score < a.score ? b : a) : null;
+    const bestEnd = best ? hours.filter(hour => hour.status === best.status && hour.score === best.score).slice(0, 1)[0] : null;
+    overview.className = 'window-overview ' + (best ? best.status : 'unknown');
+    overview.replaceChildren();
+    const title = document.createElement('strong');
+    title.textContent = best ? 'Menor nível de alertas encontrado: ' + best.time.slice(11,16) : 'Tendência meteorológica indisponível';
+    const detail = document.createElement('span');
+    detail.textContent = best
+      ? 'Nesta hora, os critérios disponíveis apresentam a menor pontuação relativa de alertas dentro das próximas 12 horas. Isso não indica condição segura para voar.'
+      : 'Não há dados suficientes para comparar as condições do período.';
+    overview.append(title, detail);
+
+    hours.forEach(hour => {
+      const card = document.createElement('div');
+      card.className = 'window-hour' + (best && hour.index === best.index ? ' is-lowest' : '');
+      const time = document.createElement('time'); time.textContent = hour.time.slice(11,16);
+      const icon = document.createElement('span'); icon.className = 'hour-weather'; icon.textContent = weatherCode(hour.weatherCode)[0];
+      const temp = document.createElement('strong'); temp.textContent = formatNumber(hour.temperature) + '°C';
+      const wind = document.createElement('small'); wind.textContent = 'Vento ' + formatNumber(hour.wind) + ' km/h';
+      const gust = document.createElement('small'); gust.textContent = 'Raj. ' + formatNumber(hour.gust) + ' km/h';
+      const rain = document.createElement('small'); rain.textContent = 'Chuva ' + formatNumber(hour.rainChance) + '%';
+      const state = document.createElement('span'); state.className = 'window-state ' + hour.status; state.textContent = label[hour.status];
+      card.append(time, icon, temp, wind, gust, rain, state);
+      timeline.append(card);
+    });
+  };
+
   const renderWeather = (data) => {
     if (!data || !data.current || !data.hourly) throw new Error('A resposta meteorológica veio incompleta.');
     lastWeather = data;
@@ -191,6 +254,7 @@
     setText('rain-probability', formatNumber(hourly.precipitation_probability[index]) + '%');
     setText('precipitation', formatNumber(current.precipitation, 1) + ' mm precipitação');
     renderGenericAssessment(current, hourly, index);
+    renderTwelveHourOutlook(hourly, index);
 
     updateWindBar(10, current.wind_speed_10m);
     updateWindBar(80, hourly.wind_speed_80m?.[index]);
