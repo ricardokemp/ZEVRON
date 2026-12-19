@@ -322,7 +322,7 @@
     setText('temperature', formatNumber(current.temperature_2m) + '°C');
     setText('temperature-secondary', formatNumber(current.temperature_2m) + ' °C');
     setText('cloud-cover', formatNumber(current.cloud_cover) + '%');
-    setText('visibility', Number.isFinite(Number(current.visibility)) ? formatNumber(current.visibility / 1000, 1) + ' km' : '-- km');
+    setText('visibility', Number.isFinite(Number(current.visibility)) ? formatNumber(hourly.visibility?.[index] / 1000, 1) + ' km' : '-- km');
     setText('current-weather-label', weatherCode(current.weather_code)[1]);
     setText('current-weather-icon', weatherCode(current.weather_code)[0]);
     setText('current-weather-detail', 'Sensação térmica de ' + formatNumber(current.apparent_temperature) + ' °C, umidade de ' + formatNumber(current.relative_humidity_2m) + '%.');
@@ -348,9 +348,9 @@
     adv('adv-gust',formatNumber(current.wind_gusts_10m)+' km/h');
     adv('adv-rain',formatNumber(current.precipitation,1)+' mm');
     adv('adv-rain-prob','Probabilidade '+formatNumber(hourly.precipitation_probability?.[index])+'%');
-    adv('adv-visibility',Number.isFinite(Number(current.visibility))?formatNumber(current.visibility/1000,1)+' km':'N/D');
+    adv('adv-visibility',Number.isFinite(Number(hourly.visibility?.[index]))?formatNumber(hourly.visibility[index]/1000,1)+' km':'N/D');
     adv('adv-cloud',formatNumber(current.cloud_cover)+'%');
-    adv('adv-uv','Índice UV '+formatNumber(current.uv_index,1));
+    adv('adv-uv','Índice UV '+formatNumber(hourly.uv_index?.[index],1));
     adv('adv-temp',formatNumber(current.temperature_2m)+' °C');
     adv('adv-humidity','Umidade '+formatNumber(current.relative_humidity_2m)+'%');
     renderWeatherSnapshots();
@@ -401,7 +401,7 @@
     const params = new URLSearchParams({
       latitude: activeLocation.latitude,
       longitude: activeLocation.longitude,
-      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,visibility,uv_index,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
       hourly: 'temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,visibility,uv_index,wind_speed_10m,wind_direction_10m,wind_gusts_10m,wind_speed_80m,wind_direction_80m,wind_speed_120m,wind_direction_120m',
       daily: 'sunrise,sunset',
       forecast_days: '2',
