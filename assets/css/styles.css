@@ -162,3 +162,15 @@
 :root[data-theme="light"] .mission-status{background:#edf2f7}
 @media(max-width:1050px){.mission-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.mission-heading{align-items:flex-start;flex-direction:column}.mission-back{width:100%}.mission-form-card,.mission-results-card,.mission-saved-card{padding:13px}.mission-field-grid{gap:10px}.mission-metrics{gap:6px}.mission-metrics>div{padding:10px}.mission-metrics strong{font-size:20px}.mission-actions{flex-direction:column}.saved-mission-row{grid-template-columns:1fr 1fr}.saved-mission-row>div{grid-column:1/-1}}
+
+/* Módulos completos ZEVRON FLIGHT */
+.module-view{padding-bottom:24px}.module-card{padding:18px;margin-bottom:14px}.module-card p,.map-note{font-size:10px;line-height:1.6;color:var(--muted)}
+.mission-map-card{padding:16px;margin-bottom:14px}.leaflet-map{height:360px;width:100%;border-radius:10px;overflow:hidden;background:var(--panel-2);z-index:1}
+.map-tools,.module-links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.module-links a{font-size:10px;color:var(--blue);text-decoration:none;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.module-results{display:grid;gap:8px;margin-top:14px}.window-result{display:grid;gap:5px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2)}.window-result strong{font-size:11px}.window-result span{font-size:9px;color:var(--muted);line-height:1.5}
+.window-result.favorable{border-left:3px solid var(--green)}.window-result.attention{border-left:3px solid var(--amber)}.window-result.adverse{border-left:3px solid var(--red)}
+.module-card textarea,.module-card input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--text);font:500 11px 'DM Sans'}
+.module-card label{display:grid;gap:6px;font-size:9px;color:var(--muted);font-weight:700}
+.module-card .primary-button,.module-card .secondary-button{margin-top:12px}
+:root[data-theme="light"] .module-card input,:root[data-theme="light"] .module-card textarea{background:#fff;color:#142235;border-color:#bdc9d7}
+@media(max-width:650px){.leaflet-map{height:290px}.mission-map-card{padding:11px}.map-tools .secondary-button{flex:1}}
