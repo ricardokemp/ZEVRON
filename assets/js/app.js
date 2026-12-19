@@ -506,6 +506,7 @@
   const updateAirspaceLocation=(center=false)=>{
     if(!airspaceMap||!window.L)return;
     const point=[activeLocation.latitude,activeLocation.longitude];
+    renderAirspaceCoordinates();
     if(!airspaceMarker)airspaceMarker=L.marker(point,{icon:droneMarkerIcon,zIndexOffset:1000}).addTo(airspaceMap);
     else airspaceMarker.setLatLng(point);
     airspaceMarker.bindPopup('<strong>Sua localização</strong><br>Posição informada pelo navegador. Este marcador não representa análise de espaço aéreo.');
@@ -528,6 +529,34 @@
     },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
   };
   document.getElementById('airspace-locate-button')?.addEventListener('click',requestAirspaceLocation);
+  const renderAirspaceCoordinates=()=>{
+    const el=document.getElementById('airspace-coordinate-label');
+    if(el)el.textContent='Coordenadas: '+activeLocation.latitude.toFixed(6)+', '+activeLocation.longitude.toFixed(6);
+  };
+  const airspaceDasaUrl='https://dasa.decea.mil.br/';
+  document.getElementById('airspace-open-dasa')?.addEventListener('click',()=>window.open(airspaceDasaUrl,'_blank','noopener'));
+  const airspaceChecks=[...document.querySelectorAll('[data-airspace-check]')];
+  const savedAirspaceChecks=store.get('airspace-checklist');
+  const checkedAirspace=Array.isArray(savedAirspaceChecks)?savedAirspaceChecks:[];
+  const renderAirspaceChecklist=()=>{
+    const count=airspaceChecks.filter(input=>input.checked).length;
+    setText('airspace-check-progress',count+'/'+airspaceChecks.length);
+    setText('airspace-check-message',count===airspaceChecks.length?'Todas as etapas foram marcadas. Confirme novamente as fontes oficiais antes de cada voo.':count?'Verificações marcadas: '+count+' de '+airspaceChecks.length+'.':'Checklist não iniciado.');
+  };
+  airspaceChecks.forEach(input=>{
+    input.checked=checkedAirspace.includes(input.dataset.airspaceCheck);
+    input.addEventListener('change',()=>{
+      const values=airspaceChecks.filter(item=>item.checked).map(item=>item.dataset.airspaceCheck);
+      store.set('airspace-checklist',values);
+      renderAirspaceChecklist();
+    });
+  });
+  document.getElementById('airspace-check-reset')?.addEventListener('click',()=>{
+    airspaceChecks.forEach(input=>input.checked=false);
+    store.set('airspace-checklist',[]);
+    renderAirspaceChecklist();
+  });
+  renderAirspaceChecklist();
   const initAirspaceMap=()=>{
     const el=document.getElementById('airspace-map');
     if(!el||airspaceMap||!window.L)return;
