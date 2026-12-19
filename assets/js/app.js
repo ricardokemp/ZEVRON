@@ -81,6 +81,85 @@
     if (bar) bar.style.width = Number.isFinite(Number(value)) ? Math.min(100, Math.max(0, Number(value) / 40 * 100)) + '%' : '0%';
   };
 
+  const renderGenericAssessment = (current, hourly, index) => {
+    const badge = document.getElementById('assessment-status');
+    const summary = document.getElementById('assessment-summary');
+    const findings = document.getElementById('assessment-findings');
+    const alert = document.getElementById('flight-alert');
+    if (!badge || !summary || !findings) return;
+
+    const levels = { favorable: 0, attention: 1, adverse: 2 };
+    const checks = [];
+    const addCheck = (label, value, unit, thresholds, detail) => {
+      const number = Number(value);
+      if (!Number.isFinite(number)) {
+        checks.push({ label, status: 'unknown', text: label + ': dado indisponível.' });
+        return;
+      }
+      let status = number < thresholds.attention ? 'favorable' : number <= thresholds.adverse ? 'attention' : 'adverse';
+      checks.push({
+        label, status,
+        text: label + ': ' + formatNumber(number, number % 1 ? 1 : 0) + ' ' + unit + '. ' + detail
+      });
+    };
+
+    addCheck('Vento sustentado a 10 m', current.wind_speed_10m, 'km/h',
+      { attention: 20, adverse: 30 }, 'Referência inicial: atenção a partir de 20 km/h e faixa desfavorável acima de 30 km/h.');
+    addCheck('Rajadas a 10 m', current.wind_gusts_10m, 'km/h',
+      { attention: 30, adverse: 40 }, 'Rajadas podem afetar estabilidade; referência inicial de triagem, não limite de aeronave.');
+    addCheck('Probabilidade de precipitação', hourly.precipitation_probability?.[index], '%',
+      { attention: 20, adverse: 50 }, 'Probabilidade horária; não representa certeza de chuva no ponto exato.');
+    const rain = Number(current.precipitation);
+    if (Number.isFinite(rain)) {
+      const rainStatus = rain > 1 ? 'adverse' : rain > 0 ? 'attention' : 'favorable';
+      checks.push({ label: 'Precipitação observada/modelada', status: rainStatus,
+        text: 'Precipitação: ' + formatNumber(rain, 1) + ' mm. ' +
+          (rain > 1 ? 'Volume relevante nesta hora.' : rain > 0 ? 'Há precipitação indicada.' : 'Sem precipitação indicada no momento.') });
+    } else {
+      checks.push({ label: 'Precipitação', status: 'unknown', text: 'Precipitação: dado indisponível.' });
+    }
+
+    const valid = checks.filter(item => item.status !== 'unknown');
+    const worst = valid.reduce((level, item) => Math.max(level, levels[item.status]), 0);
+    const missing = checks.some(item => item.status === 'unknown');
+    let overall = valid.length === 0 ? 'unknown' : worst === 2 ? 'adverse' : worst === 1 ? 'attention' : 'favorable';
+    const labels = {
+      favorable: ['CONDIÇÕES METEOROLÓGICAS SEM ALERTAS NOS CRITÉRIOS AVALIADOS', 'Os parâmetros avaliados estão dentro das faixas genéricas de triagem. Isso não significa que o voo esteja seguro ou autorizado.'],
+      attention: ['ATENÇÃO ÀS CONDIÇÕES METEOROLÓGICAS', 'Um ou mais parâmetros atingiram faixas de atenção. Revise o local, a missão e as limitações específicas da aeronave.'],
+      adverse: ['CONDIÇÕES METEOROLÓGICAS DESFAVORÁVEIS', 'Pelo menos um parâmetro ultrapassou a faixa de referência desfavorável. Considere adiar a operação e reavalie as condições.'],
+      unknown: ['AVALIAÇÃO INDISPONÍVEL', 'Não há dados suficientes para classificar as condições meteorológicas.']
+    };
+    badge.className = 'assessment-badge assessment-' + overall;
+    badge.textContent = overall === 'favorable' ? 'SEM ALERTAS' : overall === 'attention' ? 'ATENÇÃO' : overall === 'adverse' ? 'DESFAVORÁVEL' : 'SEM DADOS';
+    summary.className = 'assessment-summary ' + overall;
+    summary.replaceChildren();
+    const title = document.createElement('strong');
+    title.textContent = labels[overall][0];
+    const description = document.createElement('span');
+    description.textContent = labels[overall][1] + (missing ? ' Alguns indicadores não puderam ser avaliados.' : '');
+    summary.append(title, description);
+
+    findings.replaceChildren();
+    checks.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'assessment-finding';
+      const dot = document.createElement('i');
+      dot.className = 'finding-dot ' + item.status;
+      const text = document.createElement('span');
+      text.textContent = item.text;
+      row.append(dot, text);
+      findings.append(row);
+    });
+
+    if (alert) {
+      const alertTitle = alert.querySelector('strong');
+      const alertText = alert.querySelector('span:last-child');
+      if (alertTitle) alertTitle.textContent = overall === 'favorable' ? 'SEM ALERTAS NOS CRITÉRIOS GENÉRICOS' : overall === 'attention' ? 'ATENÇÃO ÀS CONDIÇÕES METEOROLÓGICAS' : overall === 'adverse' ? 'CONDIÇÕES METEOROLÓGICAS DESFAVORÁVEIS' : 'AVALIAÇÃO OPERACIONAL PENDENTE';
+      if (alertText) alertText.textContent = overall === 'favorable' ? 'Isso não representa declaração de voo seguro ou autorizado.' : labels[overall][1];
+      alert.dataset.level = overall;
+    }
+  };
+
   const renderWeather = (data) => {
     if (!data || !data.current || !data.hourly) throw new Error('A resposta meteorológica veio incompleta.');
     lastWeather = data;
@@ -111,6 +190,7 @@
     setText('humidity', 'Umidade ' + formatNumber(current.relative_humidity_2m) + '%');
     setText('rain-probability', formatNumber(hourly.precipitation_probability[index]) + '%');
     setText('precipitation', formatNumber(current.precipitation, 1) + ' mm precipitação');
+    renderGenericAssessment(current, hourly, index);
 
     updateWindBar(10, current.wind_speed_10m);
     updateWindBar(80, hourly.wind_speed_80m?.[index]);
@@ -145,6 +225,7 @@
     setText('forecast-updated', 'ATUALIZADO ' + new Intl.DateTimeFormat('pt-BR', {
       hour: '2-digit', minute: '2-digit'
     }).format(new Date()));
+    setText('hourly-forecast-status', 'PRÓXIMAS HORAS');
     const notice = document.getElementById('weather-notice');
     if (notice) notice.innerHTML = '<strong>Dados meteorológicos reais conectados.</strong> Previsões são estimativas de modelos e podem divergir das condições locais. Não substituem avaliação do local, regras aeronáuticas, NOTAM ou limites do fabricante, nem autorizam um voo.';
   };
