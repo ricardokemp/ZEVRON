@@ -130,3 +130,35 @@
 :root[data-theme="light"] .icon-button{color:#26384d}
 :root[data-theme="light"] .toast{background:#142235;color:#fff}
 :root[data-theme="light"] :focus-visible{outline:2px solid #075fb8;outline-offset:2px}
+
+/* Planejamento inteligente de missão */
+[hidden]{display:none!important}
+.mission-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:18px}
+.mission-heading h1{margin:8px 0 5px}.mission-intro{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.mission-disclaimer{padding:12px 14px;border:1px solid color-mix(in srgb,var(--amber) 38%,var(--line));background:color-mix(in srgb,var(--amber) 9%,var(--panel));border-radius:9px;color:var(--soft);font-size:10px;line-height:1.55;margin-bottom:14px}
+.mission-layout{display:grid;grid-template-columns:1fr 1fr;gap:13px}.mission-form-card,.mission-results-card,.mission-saved-card{padding:18px}
+.mission-fields{margin-top:17px}.mission-fields>label,.mission-field-grid label{display:grid;gap:6px;color:var(--muted);font-size:9px;font-weight:700}
+.mission-fields input{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--text);font:500 12px 'DM Sans';outline:none}
+.mission-fields input:focus{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 18%,transparent)}
+.mission-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
+.mission-actions{display:flex;gap:8px;margin-top:16px}.mission-actions button{flex:1}
+.primary-button{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:10px 12px;font-size:10px;font-weight:700}
+.primary-button:hover{filter:brightness(1.08)}.primary-button:disabled,.secondary-button:disabled{opacity:.45;cursor:not-allowed}
+.mission-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.mission-metrics>div{display:grid;gap:4px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2)}
+.mission-metrics small{font-size:8px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.mission-metrics strong{font:600 23px 'Space Grotesk';overflow-wrap:anywhere}.mission-metrics span{font-size:8px;color:var(--muted)}
+.mission-status{display:grid;gap:5px;padding:12px;border-radius:9px;margin-top:12px;border-left:3px solid var(--muted);background:var(--panel-2)}
+.mission-status strong{font:600 11px 'Space Grotesk'}.mission-status span{font-size:9px;line-height:1.5;color:var(--muted)}
+.mission-status.favorable{border-left-color:var(--green)}.mission-status.attention{border-left-color:var(--amber)}.mission-status.adverse{border-left-color:var(--red)}
+.mission-breakdown{font-size:9px;line-height:1.55;color:var(--muted);padding:11px 0;border-bottom:1px solid var(--line)}
+.mission-saved-card{margin-top:13px}.mission-saved-list{display:grid;gap:8px;margin-top:12px}.mission-saved-list>p{font-size:10px;color:var(--muted);margin:0}
+.saved-mission-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:8px}
+.saved-mission-row>div{display:grid;gap:4px;min-width:0}.saved-mission-row strong{font-size:10px}.saved-mission-row small{font-size:8px;color:var(--muted)}
+.saved-mission-row button{width:auto;padding:7px 9px;font-size:8px}
+.mission-footnote{font-size:9px;color:var(--muted);line-height:1.55;margin:12px 2px}
+:root[data-theme="light"] .mission-fields input{background:#fff;border-color:#bdc9d7;color:#142235}
+:root[data-theme="light"] .mission-metrics>div{background:#f2f5f9;border-color:#c7d2df}
+:root[data-theme="light"] .mission-status{background:#edf2f7}
+@media(max-width:1050px){.mission-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.mission-heading{align-items:flex-start;flex-direction:column}.mission-back{width:100%}.mission-form-card,.mission-results-card,.mission-saved-card{padding:13px}.mission-field-grid{gap:10px}.mission-metrics{gap:6px}.mission-metrics>div{padding:10px}.mission-metrics strong{font-size:20px}.mission-actions{flex-direction:column}.saved-mission-row{grid-template-columns:1fr 1fr}.saved-mission-row>div{grid-column:1/-1}}
