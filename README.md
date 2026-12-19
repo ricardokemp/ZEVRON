@@ -56,3 +56,8 @@ A meteorologia avançada amplia as variáveis solicitadas à Open-Meteo e permit
 A análise de proximidade consulta objetos mapeados no OpenStreetMap por meio do serviço público Overpass API. A cobertura depende das contribuições cartográficas e pode estar incompleta, desatualizada ou sujeita a indisponibilidade e limites de uso. Distâncias são aproximadas até a coordenada representativa do objeto. Proximidade não determina, por si só, proibição ou autorização de voo.
 
 O mapa de fundo utiliza tiles do OpenStreetMap, sujeitos à política de uso do serviço. A aplicação não promete disponibilidade ilimitada nem funcionamento cartográfico offline.
+
+
+### Resiliência da consulta de proximidade
+
+A consulta tenta instâncias públicas alternativas do Overpass API em sequência. Resultados recentes são armazenados localmente por coordenada e raio, com reutilização de cache recente para reduzir chamadas repetidas. Se todas as instâncias falharem, um resultado local de até sete dias pode ser exibido, sempre identificado como possivelmente desatualizado. A disponibilidade continua sujeita aos limites e às políticas dos serviços públicos.
