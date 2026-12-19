@@ -599,6 +599,58 @@
 
 
   let proximityResults=[];
+  let proximityLocalItems=[];
+  const PROXIMITY_DB='zevron-flight-local-map',PROXIMITY_STORE='datasets';
+  const openProximityDB=()=>new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponível neste navegador.'));return;}
+    const request=indexedDB.open(PROXIMITY_DB,1);
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(PROXIMITY_STORE))request.result.createObjectStore(PROXIMITY_STORE);};
+    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  });
+  const saveLocalGeoItems=async items=>{
+    const db=await openProximityDB();
+    await new Promise((resolve,reject)=>{const tx=db.transaction(PROXIMITY_STORE,'readwrite');tx.objectStore(PROXIMITY_STORE).put(items,'proximity-items');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+    db.close();
+  };
+  const loadLocalGeoItems=async()=>{
+    try{const db=await openProximityDB();const items=await new Promise((resolve,reject)=>{const request=db.transaction(PROXIMITY_STORE).objectStore(PROXIMITY_STORE).get('proximity-items');request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error);});db.close();proximityLocalItems=items;renderProximityDataStatus();}
+    catch(error){setText('proximity-data-status','Armazenamento local indisponível. Importe o arquivo novamente nesta sessão.');}
+  };
+  const clearLocalGeoItems=async()=>{
+    try{const db=await openProximityDB();await new Promise((resolve,reject)=>{const tx=db.transaction(PROXIMITY_STORE,'readwrite');tx.objectStore(PROXIMITY_STORE).delete('proximity-items');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();proximityLocalItems=[];renderProximityDataStatus();showToast('Base GeoJSON removida deste dispositivo.');}
+    catch(error){showToast('Não foi possível remover a base local.');}
+  };
+  const renderProximityDataStatus=()=>setText('proximity-data-status',proximityLocalItems.length?proximityLocalItems.length+' elemento(s) úteis carregados de GeoJSON neste dispositivo.':'Nenhuma base GeoJSON importada.');
+  const flattenGeoCoordinates=coords=>{
+    const points=[];const walk=value=>{if(Array.isArray(value)&&value.length>=2&&typeof value[0]==='number'&&typeof value[1]==='number'){if(Number.isFinite(value[0])&&Number.isFinite(value[1])&&Math.abs(value[0])<=180&&Math.abs(value[1])<=90)points.push(value);}else if(Array.isArray(value))value.forEach(walk);};walk(coords);return points;
+  };
+  const classifyGeoProperties=properties=>{
+    const p=properties||{},tags=p.tags&&typeof p.tags==='object'?{...p,...p.tags}:p;
+    if(['aerodrome','heliport','helipad'].includes(String(tags.aeroway||'').toLowerCase()))return 'Aeródromo/heliponto';
+    if(String(tags.power||'').toLowerCase()==='line')return 'Linha elétrica';
+    if(String(tags.amenity||'').toLowerCase()==='hospital')return 'Hospital';
+    return null;
+  };
+  const importProximityGeoJSON=async file=>{
+    if(!file)return;
+    if(file.size>20*1024*1024){showToast('Arquivo acima de 20 MB. Divida a área em arquivos menores.');return;}
+    try{
+      const data=JSON.parse(await file.text());
+      if(data.type!=='FeatureCollection'||!Array.isArray(data.features))throw new Error('O arquivo precisa ser uma GeoJSON FeatureCollection.');
+      if(data.features.length>100000)throw new Error('A base excede 100 mil feições. Divida o arquivo.');
+      const items=[];
+      data.features.forEach((feature,index)=>{
+        if(!feature||feature.type!=='Feature'||!feature.geometry)return;
+        const kind=classifyGeoProperties(feature.properties);if(!kind)return;
+        const coords=flattenGeoCoordinates(feature.geometry.coordinates);if(!coords.length)return;
+        const p=coords.reduce((acc,c)=>({longitude:acc.longitude+c[0]/coords.length,latitude:acc.latitude+c[1]/coords.length}),{latitude:0,longitude:0});
+        const props=feature.properties||{},name=props.name||props['name:pt']||props.ref||kind;
+        items.push({id:'geojson/'+(feature.id??index),name:String(name).slice(0,180),kind,latitude:p.latitude,longitude:p.longitude,source:'GeoJSON local'});
+      });
+      if(!items.length)throw new Error('Nenhuma feição compatível encontrada. São aceitos aeroway aerodrome/heliport/helipad, power line e amenity hospital.');
+      await saveLocalGeoItems(items);proximityLocalItems=items;renderProximityDataStatus();showToast(items.length+' elemento(s) importados com sucesso.');
+    }catch(error){showToast('Falha ao importar GeoJSON: '+error.message);}
+  };
   const initProximityMap=()=>{
     const el=document.getElementById('proximity-map');if(!el||proximityMap||!window.L)return;
     proximityMap=L.map(el).setView([proximityPoint.latitude,proximityPoint.longitude],14);
@@ -614,52 +666,63 @@
     return 2*R*Math.asin(Math.sqrt(h));
   };
   const proximityIcon=(kind)=>kind==='Aeródromo/heliponto'?'✈':kind==='Linha elétrica'?'⚡':kind==='Hospital'?'✚':'▰';
+  const localProximityResults=(radius,lat,lon)=>proximityLocalItems.map(item=>({...item,distance:geoDistance({latitude:lat,longitude:lon},item)})).filter(item=>item.distance<=radius).sort((a,b)=>a.distance-b.distance);
+  const mergeProximityResults=(a,b)=>{
+    const result=[...a];
+    b.forEach(item=>{if(!result.some(existing=>existing.kind===item.kind&&geoDistance(existing,item)<25))result.push(item);});
+    return result.sort((x,y)=>x.distance-y.distance).slice(0,150);
+  };
   const renderProximityResults=(items,sourceNote='')=>{
-    const output=document.getElementById('proximity-results');output.replaceChildren();
-    proximityResults=items||[];
+    const output=document.getElementById('proximity-results');output.replaceChildren();proximityResults=items||[];
     proximityLayers.forEach(layer=>proximityMap?.removeLayer(layer));proximityLayers=[];
-    proximityResults.forEach(item=>{const marker=L.circleMarker([item.latitude,item.longitude],{radius:6,weight:2}).addTo(proximityMap).bindPopup('<strong>'+escapeMapText(item.name)+'</strong><br>'+item.kind+'<br>'+Math.round(item.distance)+' m');proximityLayers.push(marker);});
-    if(!proximityResults.length)output.textContent='Nenhum elemento correspondente foi retornado neste raio. Isso não comprova ausência de obstáculos ou restrições.';
+    proximityResults.forEach(item=>{if(!window.L||!proximityMap)return;const marker=L.circleMarker([item.latitude,item.longitude],{radius:6,weight:2}).addTo(proximityMap).bindPopup('<strong>'+escapeMapText(item.name)+'</strong><br>'+item.kind+'<br>'+Math.round(item.distance)+' m<br>'+escapeMapText(item.source));proximityLayers.push(marker);});
+    if(!proximityResults.length)output.textContent='Nenhum elemento correspondente foi encontrado nas bases consultadas. Isso não comprova ausência de obstáculos ou restrições.';
     proximityResults.slice(0,50).forEach(item=>{const row=document.createElement('div');row.className='window-result';const title=document.createElement('strong');title.textContent=proximityIcon(item.kind)+' '+item.name;const detail=document.createElement('span');detail.textContent=item.kind+' • '+Math.round(item.distance)+' m do ponto • '+item.latitude.toFixed(5)+', '+item.longitude.toFixed(5)+' • '+item.source;row.append(title,detail);output.append(row);});
-    setText('proximity-status',proximityResults.length+' elemento(s) retornado(s), ordenados por distância. Exibindo até 50 na lista.'+(sourceNote?' '+sourceNote:''));
+    setText('proximity-status',proximityResults.length+' elemento(s) encontrado(s), ordenados por distância. Exibindo até 50 na lista.'+(sourceNote?' '+sourceNote:''));
   };
   const proximityCacheKey=(radius,lat,lon)=>({radius,latitude:lat,longitude:lon});
   const getProximityCache=(radius,lat,lon,maxAge)=>{
     const entries=store.get('proximity-cache'),now=Date.now();
     return entries.find(entry=>entry.radius===radius&&Math.abs(entry.latitude-lat)<0.0005&&Math.abs(entry.longitude-lon)<0.0005&&now-entry.savedAt<=maxAge)||null;
   };
-  const searchProximity=async()=>{
+  const searchProximity=async(localOnly=false)=>{
     const radius=Number(document.getElementById('proximity-radius').value),lat=proximityPoint.latitude,lon=proximityPoint.longitude;
-    const output=document.getElementById('proximity-results');output.replaceChildren();setText('proximity-status','Verificando resultados recentes e consultando fontes cartográficas...');
+    const output=document.getElementById('proximity-results');output.replaceChildren();
+    const localItems=localProximityResults(radius,lat,lon);
+    if(localOnly){renderProximityResults(localItems,'Consulta executada exclusivamente na base GeoJSON armazenada neste dispositivo.');return;}
+    setText('proximity-status','Consultando base local, cache e fontes cartográficas online...');
     const fresh=getProximityCache(radius,lat,lon,10*60*1000);
-    if(fresh){renderProximityResults(fresh.items,'Resultado reutilizado do cache local, atualizado em '+new Date(fresh.savedAt).toLocaleTimeString('pt-BR')+'.');return;}
+    if(fresh){renderProximityResults(mergeProximityResults(localItems,fresh.items),'Cache online recente combinado com a base GeoJSON local.');return;}
     const query='[out:json][timeout:25];(nwr["aeroway"~"aerodrome|heliport|helipad"](around:'+radius+','+lat+','+lon+');nwr["power"="line"](around:'+radius+','+lat+','+lon+');nwr["amenity"="hospital"](around:'+radius+','+lat+','+lon+'););out center tags;';
     const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-    const failures=[];
     for(const endpoint of endpoints){
       try{
-        const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),32000);
-        let response;
-        try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal:controller.signal});}
-        finally{clearTimeout(timeout);}
+        const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),22000);
+        let response;try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal:controller.signal});}finally{clearTimeout(timeout);}
         if(!response.ok)throw new Error('HTTP '+response.status);
         const data=await response.json();
-        const items=(data.elements||[]).map(item=>{
-          const p=item.lat&&item.lon?{latitude:item.lat,longitude:item.lon}:item.center?{latitude:item.center.lat,longitude:item.center.lon}:null;if(!p)return null;
-          const tags=item.tags||{},kind=tags.aeroway?'Aeródromo/heliponto':tags.power==='line'?'Linha elétrica':tags.amenity==='hospital'?'Hospital':'Outro';
-          return {id:item.type+'/'+item.id,name:tags.name||tags['name:pt']||kind,kind,distance:geoDistance({latitude:lat,longitude:lon},p),latitude:p.latitude,longitude:p.longitude,source:'OpenStreetMap'};
+        const online=(data.elements||[]).map(item=>{
+          const p=item.lat!==undefined&&item.lon!==undefined?{latitude:item.lat,longitude:item.lon}:item.center?{latitude:item.center.lat,longitude:item.center.lon}:null;if(!p)return null;
+          const tags=item.tags||{},kind=tags.aeroway?'Aeródromo/heliponto':tags.power==='line'?'Linha elétrica':tags.amenity==='hospital'?'Hospital':null;if(!kind)return null;
+          return {id:item.type+'/'+item.id,name:tags.name||tags['name:pt']||kind,kind,distance:geoDistance({latitude:lat,longitude:lon},p),latitude:p.latitude,longitude:p.longitude,source:'OpenStreetMap online'};
         }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,100);
+        const combined=mergeProximityResults(localItems,online);
         const savedAt=Date.now(),cache=store.get('proximity-cache').filter(entry=>!(entry.radius===radius&&Math.abs(entry.latitude-lat)<0.0005&&Math.abs(entry.longitude-lon)<0.0005));
-        cache.unshift({...proximityCacheKey(radius,lat,lon),savedAt,items});store.set('proximity-cache',cache.slice(0,20));
-        renderProximityResults(items,'Fonte consultada: '+new URL(endpoint).hostname+'.');
-        return;
-      }catch(error){failures.push(new URL(endpoint).hostname+': '+(error.name==='AbortError'?'tempo esgotado':error.message));}
+        cache.unshift({...proximityCacheKey(radius,lat,lon),savedAt,items:online});store.set('proximity-cache',cache.slice(0,20));
+        renderProximityResults(combined,'Consulta online: '+new URL(endpoint).hostname+'. Base GeoJSON local, se importada, incluída na lista.');return;
+      }catch(error){/* tenta a próxima instância pública */}
     }
     const stale=getProximityCache(radius,lat,lon,7*24*60*60*1000);
-    if(stale){renderProximityResults(stale.items,'Serviços temporariamente indisponíveis. Exibindo cache local de '+new Date(stale.savedAt).toLocaleString('pt-BR')+'. Dados podem estar desatualizados.');return;}
-    setText('proximity-status','Consulta indisponível nas instâncias públicas consultadas.');
-    output.textContent='As instâncias Overpass estão limitando ou não responderam. Aguarde alguns minutos e tente novamente. Nenhum resultado foi inferido a partir da falha.';
+    if(stale){renderProximityResults(mergeProximityResults(localItems,stale.items),'Serviços online indisponíveis. Cache online de '+new Date(stale.savedAt).toLocaleString('pt-BR')+' combinado com dados GeoJSON locais, se disponíveis.');return;}
+    if(localItems.length){renderProximityResults(localItems,'Overpass indisponível. Exibindo somente a base GeoJSON local importada, que pode estar desatualizada.');return;}
+    setText('proximity-status','Consulta online indisponível e nenhuma base local possui dados neste raio.');
+    output.textContent='As instâncias públicas não responderam e não há dados locais compatíveis para esta área. Importe um GeoJSON do OpenStreetMap para consultar os elementos sem depender da conexão. A falha não indica ausência de elementos.';
   };
+  document.getElementById('proximity-search')?.addEventListener('click',()=>searchProximity(false));
+  document.getElementById('proximity-local-search')?.addEventListener('click',()=>searchProximity(true));
+  document.getElementById('proximity-geojson-file')?.addEventListener('change',event=>{importProximityGeoJSON(event.target.files?.[0]);event.target.value='';});
+  document.getElementById('proximity-clear-data')?.addEventListener('click',clearLocalGeoItems);
+  loadLocalGeoItems();
   const escapeMapText=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   document.getElementById('proximity-search')?.addEventListener('click',searchProximity);
   document.getElementById('proximity-locate')?.addEventListener('click',()=>{
