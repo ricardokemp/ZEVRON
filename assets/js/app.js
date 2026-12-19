@@ -93,6 +93,19 @@
     setText('wind-speed', formatNumber(current.wind_speed_10m));
     setText('wind-gust', formatNumber(current.wind_gusts_10m) + ' km/h');
     setText('temperature', formatNumber(current.temperature_2m));
+    setText('temperature-secondary', formatNumber(current.temperature_2m) + ' °C');
+    setText('cloud-cover', formatNumber(current.cloud_cover));
+    setText('visibility', Number.isFinite(Number(current.visibility)) ? formatNumber(current.visibility / 1000, 1) : '--');
+    setText('current-weather-label', weatherCode(current.weather_code)[1]);
+    setText('current-weather-icon', weatherCode(current.weather_code)[0]);
+    setText('current-weather-detail', 'Sensação térmica de ' + formatNumber(current.apparent_temperature) + ' °C, umidade de ' + formatNumber(current.relative_humidity_2m) + '%.');
+    const direction = Number(current.wind_direction_10m);
+    const compass = document.getElementById('wind-compass');
+    if (Number.isFinite(direction) && compass) compass.style.transform = 'rotate(' + direction + 'deg)';
+    setText('wind-direction', Number.isFinite(direction) ? direction.toFixed(0) + '° ' + (['N','NE','L','SE','S','SO','O','NO'][Math.round(direction / 45) % 8]) : '--');
+    const rainBar = document.getElementById('rain-progress'); if (rainBar) rainBar.style.width = Math.max(0, Math.min(100, Number(hourly.precipitation_probability[index]) || 0)) + '%';
+    const cloudBar = document.getElementById('cloud-progress'); if (cloudBar) cloudBar.style.width = Math.max(0, Math.min(100, Number(current.cloud_cover) || 0)) + '%';
+    const visibilityBar = document.getElementById('visibility-progress'); if (visibilityBar) visibilityBar.style.width = Math.max(0, Math.min(100, (Number(current.visibility) || 0) / 10000 * 100)) + '%';
     setText('feels-like', 'Sensação térmica: ' + formatNumber(current.apparent_temperature) + ' °C');
     setText('humidity', formatNumber(current.relative_humidity_2m) + '%');
     setText('rain-probability', formatNumber(hourly.precipitation_probability[index]));
@@ -125,7 +138,7 @@
       shown++;
     }
 
-    setText('weather-location', 'Previsão para ' + activeLocation.label);
+    setText('weather-location', activeLocation.label);
     setText('location-label', activeLocation.label);
     setText('weather-status', 'DADOS ATUALIZADOS');
     setText('forecast-updated', 'ATUALIZADO ' + new Intl.DateTimeFormat('pt-BR', {
@@ -141,8 +154,8 @@
     const params = new URLSearchParams({
       latitude: activeLocation.latitude,
       longitude: activeLocation.longitude,
-      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-      hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_speed_80m,wind_speed_120m',
+      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+      hourly: 'temperature_2m,precipitation_probability,precipitation,weather_code,cloud_cover,visibility,wind_speed_10m,wind_gusts_10m,wind_speed_80m,wind_speed_120m',
       forecast_days: '2',
       timezone: 'America/Sao_Paulo',
       wind_speed_unit: 'kmh'
@@ -191,6 +204,8 @@
   });
 
   document.getElementById('fleet-button').addEventListener('click', () =>
+    showToast('O cadastro de drones será implementado na próxima etapa.'));
+  document.getElementById('fleet-config-button')?.addEventListener('click', () =>
     showToast('O cadastro de drones será implementado na próxima etapa.'));
   document.getElementById('drone-select').addEventListener('change', (event) => {
     if (event.target.value !== 'generic') showToast('O cadastro técnico da aeronave será implementado na próxima etapa.');
