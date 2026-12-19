@@ -16,7 +16,7 @@
 <button class="nav-item" data-section="weather"><span class="nav-icon">☼</span><span>Meteorologia</span><span class="nav-soon">EM BREVE</span></button>
 <button class="nav-item" data-section="airspace"><span class="nav-icon">⌖</span><span>Mapa operacional</span><span class="nav-soon">EM BREVE</span></button>
 <button class="nav-item" data-section="fleet"><span class="nav-icon">◇</span><span>Minha frota</span><span class="nav-soon">EM BREVE</span></button>
-<button class="nav-item" data-section="missions"><span class="nav-icon">◷</span><span>Planejamento</span><span class="nav-soon">EM BREVE</span></button>
+<button class="nav-item" data-section="missions"><span class="nav-icon">◷</span><span>Planejamento</span></button>
 <button class="nav-item" data-section="logbook"><span class="nav-icon">▤</span><span>Diário de voo</span><span class="nav-soon">EM BREVE</span></button>
 </nav>
 <div class="sidebar-bottom"><div class="free-card"><span class="free-dot"></span><div><strong>Plataforma gratuita</strong><small>Sem planos ou recursos premium</small></div></div><div class="sidebar-footer">ZEVRON FLIGHT <span>v0.2.0 • BETA</span></div></div>
@@ -98,5 +98,49 @@
 </section>
 <section class="notice-bar" aria-label="Aviso operacional"><span class="notice-icon">ⓘ</span><p id="weather-notice"><strong>Importante:</strong> previsões são estimativas de modelos e não substituem avaliação no local, consulta às regras e autorizações aeronáuticas, NOTAM ou limites do fabricante. Este painel não autoriza operações.</p><span class="demo-tag">APOIO À DECISÃO</span></section>
 <footer class="page-footer"><span>© ZEVRON FLIGHT • INTELIGÊNCIA OPERACIONAL PARA DRONES</span><span>Dados meteorológicos: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> • CC BY 4.0</span></footer>
+</div>
+<section id="mission-view" class="mission-view" hidden aria-labelledby="mission-title">
+  <div class="mission-heading">
+    <div><div class="eyebrow"><span class="status-pulse"></span> ZEVRON FLIGHT • PLANEJAMENTO</div><h1 id="mission-title">Planejamento de missão<span class="accent">.</span></h1><p class="mission-intro">Dimensione uma missão de levantamento em grade e estime percurso, tempo, imagens e margem de bateria.</p></div>
+    <button class="secondary-button mission-back" id="mission-back">← Voltar às condições</button>
+  </div>
+  <div class="mission-disclaimer"><strong>Estimativa de planejamento:</strong> os cálculos usam os parâmetros informados por você. Não representam rota validada pelo fabricante, telemetria real, autorização aeronáutica ou garantia de autonomia. Considere deslocamento, vento, obstáculos, subida, retorno e contingências.</div>
+  <div class="mission-layout">
+    <article class="card mission-form-card">
+      <div class="card-header"><div><span class="card-label">CONFIGURAÇÃO DA OPERAÇÃO</span><h3>Parâmetros da missão</h3><p>Informe dimensões e parâmetros de voo.</p></div><span class="drone-symbol">⌖</span></div>
+      <div class="mission-fields">
+        <label>Nome da missão<input id="mission-name" type="text" maxlength="70" placeholder="Ex.: Inspeção do terreno"></label>
+        <div class="mission-field-grid">
+          <label>Comprimento da área (m)<input id="mission-length" type="number" min="1" max="100000" step="1" value="200"></label>
+          <label>Largura da área (m)<input id="mission-width" type="number" min="1" max="100000" step="1" value="100"></label>
+          <label>Altura de voo (m)<input id="mission-altitude" type="number" min="1" max="500" step="1" value="60"></label>
+          <label>Velocidade de voo (km/h)<input id="mission-speed" type="number" min="1" max="54" step="0.5" value="18"></label>
+          <label>Espaçamento entre linhas (m)<input id="mission-spacing" type="number" min="1" max="1000" step="1" value="30"></label>
+          <label>Intervalo entre fotos (s)<input id="mission-photo-interval" type="number" min="0.5" max="120" step="0.5" value="2"></label>
+          <label>Autonomia nominal (min)<input id="mission-battery" type="number" min="1" max="240" step="1" value="30"></label>
+          <label>Reserva de bateria (%)<input id="mission-reserve" type="number" min="10" max="60" step="1" value="25"></label>
+        </div>
+        <div class="mission-actions"><button class="primary-button" id="mission-calculate">Calcular planejamento</button><button class="secondary-button" id="mission-save">Salvar localmente</button></div>
+      </div>
+    </article>
+    <article class="card mission-results-card">
+      <div class="card-header"><div><span class="card-label">RESULTADO ESTIMADO</span><h3 id="mission-result-title">Aguardando parâmetros</h3><p id="mission-result-subtitle">Preencha os campos para dimensionar a operação.</p></div><span class="window-horizon">MISSÃO</span></div>
+      <div class="mission-metrics">
+        <div><small>ÁREA</small><strong id="mission-area">--</strong><span>m²</span></div>
+        <div><small>PERCURSO ESTIMADO</small><strong id="mission-distance">--</strong><span>metros</span></div>
+        <div><small>TEMPO DE VOO</small><strong id="mission-duration">--</strong><span>minutos</span></div>
+        <div><small>FOTOS ESTIMADAS</small><strong id="mission-photos">--</strong><span>imagens</span></div>
+        <div><small>LINHAS DE VOO</small><strong id="mission-lines">--</strong><span>passadas</span></div>
+        <div><small>BATERIA DISPONÍVEL</small><strong id="mission-usable">--</strong><span>minutos</span></div>
+      </div>
+      <div id="mission-status" class="mission-status unknown" aria-live="polite"><strong>Planejamento não calculado</strong><span>O resultado depende dos dados inseridos e não valida a segurança da operação.</span></div>
+      <div class="mission-breakdown" id="mission-breakdown">O cálculo considera linhas paralelas, deslocamento entre linhas e acréscimo estimado para manobras. Não inclui trajeto até o local, decolagem, pouso ou retorno automático.</div>
+      <div class="mission-actions"><button class="secondary-button" id="mission-export" disabled>Exportar resumo JSON</button><button class="secondary-button" id="mission-clear">Limpar planejamento</button></div>
+    </article>
+  </div>
+  <article class="card mission-saved-card"><div class="card-header"><div><span class="card-label">SEUS DADOS</span><h3>Planejamentos salvos neste dispositivo</h3><p>Armazenamento local no navegador, não sincronizado entre aparelhos.</p></div></div><div id="mission-saved-list" class="mission-saved-list"><p>Nenhum planejamento salvo.</p></div></article>
+  <p class="mission-footnote">A estimativa de imagens considera uma foto a cada intervalo informado durante o percurso calculado. Para fotogrametria, configure espaçamento e intervalo conforme câmera, altura, velocidade, GSD e sobreposição desejada. O aplicativo não determina automaticamente esses parâmetros.</p>
+</section>
+
 </div></main></div><div class="toast" id="toast" role="status" aria-live="polite"></div><script src="./assets/js/app.js" defer></script>
 </body></html>
