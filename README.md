@@ -1,43 +1,69 @@
-# ZEVRON | Drone & Technology Solutions
+# ZEVRON FLIGHT
 
-Site institucional estático publicado pelo GitHub Pages.
+Plataforma web responsiva de apoio ao planejamento e à segurança operacional de pilotos de drones.
 
-## Site
-- Página principal: https://ricardokemp.github.io/ZEVRON/
-- Repositório: https://github.com/ricardokemp/ZEVRON
+## Estado atual
+
+O dashboard consulta dados meteorológicos da API Open-Meteo por coordenadas geográficas. A localização inicial é aproximada, em Guarulhos, SP. O operador pode solicitar a localização do dispositivo pelo navegador.
+
+As informações meteorológicas são previsões de modelos e podem divergir das condições observadas no local. Não substituem avaliação pré-voo, regras aeronáuticas, NOTAM, limites do fabricante ou autorizações exigidas. O painel não autoriza operações.
+
+O índice geomagnético Kp ainda não está integrado e aparece como indisponível.
 
 ## Estrutura
-- `index.html`: página principal, apresentação da marca, serviços, segmentos de atuação, portfólio ilustrativo, contato e perguntas frequentes.
-- `imagens/`: identidade visual, imagens do equipamento e imagens utilizadas nos cards.
-- `privacidade.html`: aviso preliminar de privacidade.
-- `robots.txt` e `sitemap.xml`: arquivos básicos para indexação.
-- `documentos/`: materiais de apoio comercial, operacional e de implantação.
 
-## Serviços e capacidade operacional
+```text
+.
+├── index.html
+├── manifest.webmanifest
+├── sw.js
+├── README.md
+└── assets/
+    ├── css/
+    │   └── styles.css
+    ├── js/
+    │   └── app.js
+    └── icons/
+        └── icon.svg
+```
 
-O equipamento informado para a operação inicial é o DJI Lito 1. O catálogo deve permanecer limitado a serviços compatíveis com a configuração real do equipamento e com as condições de cada missão, como fotografia e filmagem aérea, apresentação visual de imóveis, documentação visual externa de telhados e acompanhamento visual de obras.
+## Executar localmente
 
-Não anunciar topografia de precisão, termografia, laudos técnicos, pulverização agrícola ou inspeções técnicas conclusivas sem equipamento, metodologia, qualificação e autorizações específicas.
+A aplicação usa geolocalização e Service Worker. Execute por um servidor HTTP local, não abrindo o HTML diretamente como arquivo.
 
-## Atendimento
+Com Python instalado, dentro desta pasta:
 
-O formulário consulta CEP pela API ViaCEP para preencher logradouro, bairro, cidade e UF. O visitante informa o número e o complemento, quando aplicável. As solicitações são recebidas por um Google Apps Script publicado como aplicativo da web. O script envia os dados para kemp.ricardo@gmail.com e uma confirmação para o e-mail informado pelo cliente. O formulário aguarda uma resposta explícita do Apps Script antes de informar que o pedido foi recebido; em caso de falha ou tempo limite, mantém os dados preenchidos para nova tentativa. O WhatsApp (11) 95862-3469 permanece como canal alternativo.
+```bash
+python -m http.server 8080
+```
 
-## Antes de divulgar comercialmente
+Depois acesse http://localhost:8080/.
 
-1. Substituir imagens ilustrativas do portfólio por trabalhos próprios autorizados, quando houver.
-2. Manter créditos e informações de licença das imagens de terceiros utilizadas no site.
-3. Confirmar os equipamentos, acessórios e capacidades efetivamente disponíveis.
-4. Verificar requisitos aplicáveis da ANAC, DECEA/SARPAS, ANATEL, regras locais e segurança antes de cada operação.
-5. Definir dados fiscais e emissão de documentos com orientação contábil.
-6. Atualizar a política de privacidade quando os dados do titular e os processos de atendimento estiverem definidos.
-7. Validar a disponibilidade e a registrabilidade da marca ZEVRON no INPI antes de apresentá-la como marca registrada.
+Também é possível usar a extensão Live Server do Visual Studio Code.
 
-## Observação sobre o portfólio
+## Funcionalidades disponíveis
 
-Imagens de bancos ou exemplos devem ser identificadas como ilustrativas. Não apresentar imagens de terceiros como trabalhos executados pela ZEVRON. Obter autorização antes de publicar imagens de clientes, propriedades, pessoas ou instalações.
+- Dashboard responsivo para desktop, tablet e celular.
+- Tema claro e escuro, com preferência salva no navegador.
+- Relógio e data em português do Brasil.
+- Localização inicial aproximada e solicitação de geolocalização do navegador.
+- Consulta de temperatura, sensação térmica, umidade, vento, rajadas e precipitação.
+- Estimativa de vento em diferentes altitudes e previsão horária.
+- Atualização meteorológica automática a cada 15 minutos.
+- PWA com manifesto e cache básico para os arquivos da aplicação.
+- Avisos explícitos sobre limites das previsões e segurança operacional.
 
+## Fontes e limitações
 
-### Atualizar a implantação do Google Apps Script
+- Meteorologia: [Open-Meteo](https://open-meteo.com/). Consulte os termos de uso e atribuição antes de qualquer uso comercial ou aumento de escala.
+- A disponibilidade da API depende do serviço externo e de seus limites vigentes.
+- Não há backend, conta de usuário ou sincronização em nuvem nesta versão.
+- Módulos de mapa operacional, frota, planejamento e diário de voo ainda serão desenvolvidos.
+- O índice Kp e fontes aeronáuticas oficiais ainda não foram integrados.
 
-Após alterar `google-apps-script/Code.gs`, publique a nova versão do aplicativo da web no Google Apps Script. Abra o projeto correspondente ao endpoint configurado em `index.html`, acesse **Implantar > Gerenciar implantações**, edite a implantação existente, selecione **Nova versão** e clique em **Implantar**. Mantenha o acesso compatível com o formulário público do site. A atualização do GitHub Pages não publica automaticamente o código do Google Apps Script.
+## Princípios do projeto
+
+- Gratuito para o operador, sem planos ou recursos premium obrigatórios.
+- Preferência por tecnologias abertas e serviços com franquias gratuitas documentadas.
+- Não apresentar dados simulados como informações operacionais reais.
+- Documentar fontes, licenças, limites e frequência de atualização.
