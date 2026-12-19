@@ -1,0 +1,4 @@
+{
+"name":"ZEVRON FLIGHT","short_name":"ZEVRON FLIGHT","description":"Inteligência operacional gratuita para pilotos de drones.","lang":"pt-BR","start_url":"./index.html","scope":"./","display":"standalone","orientation":"any","theme_color":"#101722","background_color":"#0c121b",
+"icons":[{"src":"./assets/icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
