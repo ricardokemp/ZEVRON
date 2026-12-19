@@ -439,10 +439,9 @@
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   });
 
-    document.getElementById('fleet-config-button')?.addEventListener('click', () =>
-    showToast('O cadastro de drones será implementado na próxima etapa.'));
+    document.getElementById('fleet-config-button')?.addEventListener('click', () => showSection('fleet'));
   document.getElementById('drone-select').addEventListener('change', (event) => {
-    if (event.target.value !== 'generic') showToast('O cadastro técnico da aeronave será implementado na próxima etapa.');
+    if (event.target.value !== 'generic') { document.getElementById('fleet-name').value = event.target.selectedOptions[0].textContent; showSection('fleet'); showToast('Modelo selecionado. Complete os dados operacionais da sua aeronave.'); }
   });
 
 
