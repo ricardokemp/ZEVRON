@@ -426,7 +426,8 @@
       };
       label.textContent = 'Localização atualizada';
       setText('weather-location', 'Buscando previsão para sua localização...');
-    
+      updateAirspaceLocation(true);
+      loadWeather();
     }, (error) => {
       label.textContent = 'Minha localização';
       renderPositionAccuracy(NaN);
@@ -496,7 +497,45 @@
   document.getElementById('log-add')?.addEventListener('click',()=>{const date=document.getElementById('log-date').value,aircraft=document.getElementById('log-aircraft').value.trim(),duration=Number(document.getElementById('log-duration').value);if(!date||!aircraft||!duration||duration<1){showToast('Informe data, aeronave e duração.');return;}const a=store.get('logbook');a.push({date,aircraft,duration,location:document.getElementById('log-location').value.trim(),notes:document.getElementById('log-notes').value.trim()});store.set('logbook',a);renderLog();showToast('Voo registrado.');});
   document.getElementById('log-export')?.addEventListener('click',()=>{const a=store.get('logbook');const cols=['date','aircraft','duration','location','notes'];const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';downloadFile('zevron-diario-de-voo.csv',[cols.join(';'),...a.map(row=>cols.map(c=>quote(row[c])).join(';'))].join('\r\n'),'text/csv;charset=utf-8');});
   renderLog();
-  const initAirspaceMap=()=>{const el=document.getElementById('airspace-map');if(!el||airspaceMap||!window.L)return;airspaceMap=L.map(el).setView([activeLocation.latitude,activeLocation.longitude],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(airspaceMap);L.marker([activeLocation.latitude,activeLocation.longitude]).addTo(airspaceMap).bindPopup('Local de referência, não é análise de espaço aéreo.');setTimeout(()=>airspaceMap.invalidateSize(),150);};
+  let airspaceMarker=null;
+  const droneMarkerIcon=L.divIcon({
+    className:'zevron-drone-marker',
+    html:'<span class="drone-marker-halo"><svg viewBox="0 0 64 64" role="img" aria-label="Drone"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 25 13 15M41 25l10-10M23 39 13 49M41 39l10 10"/><path d="M25 25h14v14H25z"/><path d="M19 11h-8v8M45 11h8v8M19 53h-8v-8M45 53h8v-8"/><path d="M28 32h8M32 28v8"/></g><circle cx="7" cy="11" r="4" fill="currentColor"/><circle cx="57" cy="11" r="4" fill="currentColor"/><circle cx="7" cy="53" r="4" fill="currentColor"/><circle cx="57" cy="53" r="4" fill="currentColor"/></svg></span>',
+    iconSize:[52,52],iconAnchor:[26,26],popupAnchor:[0,-24]
+  });
+  const updateAirspaceLocation=(center=false)=>{
+    if(!airspaceMap||!window.L)return;
+    const point=[activeLocation.latitude,activeLocation.longitude];
+    if(!airspaceMarker)airspaceMarker=L.marker(point,{icon:droneMarkerIcon,zIndexOffset:1000}).addTo(airspaceMap);
+    else airspaceMarker.setLatLng(point);
+    airspaceMarker.bindPopup('<strong>Sua localização</strong><br>Posição informada pelo navegador. Este marcador não representa análise de espaço aéreo.');
+    if(center)airspaceMap.setView(point,16,{animate:true});
+  };
+  const requestAirspaceLocation=()=>{
+    if(!navigator.geolocation){showToast('Geolocalização não disponível neste navegador.');return;}
+    showToast('Solicitando sua localização ao navegador...');
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      renderPositionAccuracy(coords.accuracy);
+      activeLocation={latitude:coords.latitude,longitude:coords.longitude,label:coords.latitude.toFixed(4)+', '+coords.longitude.toFixed(4)};
+      setText('weather-location',activeLocation.label);
+      setText('location-label','Localização atualizada');
+      updateAirspaceLocation(true);
+      loadWeather();
+      showToast('Mapa centralizado na sua localização.');
+    },error=>{
+      const messages={1:'Permita o acesso à localização nas configurações do navegador.',2:'O dispositivo não conseguiu determinar sua posição.',3:'A solicitação de localização expirou. Tente novamente.'};
+      showToast(messages[error.code]||'Não foi possível obter sua localização.');
+    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  };
+  document.getElementById('airspace-locate-button')?.addEventListener('click',requestAirspaceLocation);
+  const initAirspaceMap=()=>{
+    const el=document.getElementById('airspace-map');
+    if(!el||airspaceMap||!window.L)return;
+    airspaceMap=L.map(el).setView([activeLocation.latitude,activeLocation.longitude],13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(airspaceMap);
+    updateAirspaceLocation(false);
+    setTimeout(()=>airspaceMap.invalidateSize(),150);
+  };
 
   renderKp();
   loadWeather();
