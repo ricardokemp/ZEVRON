@@ -614,25 +614,51 @@
     return 2*R*Math.asin(Math.sqrt(h));
   };
   const proximityIcon=(kind)=>kind==='Aeródromo/heliponto'?'✈':kind==='Linha elétrica'?'⚡':kind==='Hospital'?'✚':'▰';
+  const renderProximityResults=(items,sourceNote='')=>{
+    const output=document.getElementById('proximity-results');output.replaceChildren();
+    proximityResults=items||[];
+    proximityLayers.forEach(layer=>proximityMap?.removeLayer(layer));proximityLayers=[];
+    proximityResults.forEach(item=>{const marker=L.circleMarker([item.latitude,item.longitude],{radius:6,weight:2}).addTo(proximityMap).bindPopup('<strong>'+escapeMapText(item.name)+'</strong><br>'+item.kind+'<br>'+Math.round(item.distance)+' m');proximityLayers.push(marker);});
+    if(!proximityResults.length)output.textContent='Nenhum elemento correspondente foi retornado neste raio. Isso não comprova ausência de obstáculos ou restrições.';
+    proximityResults.slice(0,50).forEach(item=>{const row=document.createElement('div');row.className='window-result';const title=document.createElement('strong');title.textContent=proximityIcon(item.kind)+' '+item.name;const detail=document.createElement('span');detail.textContent=item.kind+' • '+Math.round(item.distance)+' m do ponto • '+item.latitude.toFixed(5)+', '+item.longitude.toFixed(5)+' • '+item.source;row.append(title,detail);output.append(row);});
+    setText('proximity-status',proximityResults.length+' elemento(s) retornado(s), ordenados por distância. Exibindo até 50 na lista.'+(sourceNote?' '+sourceNote:''));
+  };
+  const proximityCacheKey=(radius,lat,lon)=>({radius,latitude:lat,longitude:lon});
+  const getProximityCache=(radius,lat,lon,maxAge)=>{
+    const entries=store.get('proximity-cache'),now=Date.now();
+    return entries.find(entry=>entry.radius===radius&&Math.abs(entry.latitude-lat)<0.0005&&Math.abs(entry.longitude-lon)<0.0005&&now-entry.savedAt<=maxAge)||null;
+  };
   const searchProximity=async()=>{
     const radius=Number(document.getElementById('proximity-radius').value),lat=proximityPoint.latitude,lon=proximityPoint.longitude;
-    const output=document.getElementById('proximity-results');output.replaceChildren();setText('proximity-status','Consultando OpenStreetMap, aguarde...');
+    const output=document.getElementById('proximity-results');output.replaceChildren();setText('proximity-status','Verificando resultados recentes e consultando fontes cartográficas...');
+    const fresh=getProximityCache(radius,lat,lon,10*60*1000);
+    if(fresh){renderProximityResults(fresh.items,'Resultado reutilizado do cache local, atualizado em '+new Date(fresh.savedAt).toLocaleTimeString('pt-BR')+'.');return;}
     const query='[out:json][timeout:25];(nwr["aeroway"~"aerodrome|heliport|helipad"](around:'+radius+','+lat+','+lon+');nwr["power"="line"](around:'+radius+','+lat+','+lon+');nwr["amenity"="hospital"](around:'+radius+','+lat+','+lon+'););out center tags;';
-    try{
-      const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query)});
-      if(!response.ok)throw new Error('Overpass respondeu HTTP '+response.status);
-      const data=await response.json();proximityResults=(data.elements||[]).map(item=>{
-        const p=item.lat&&item.lon?{latitude:item.lat,longitude:item.lon}:item.center?{latitude:item.center.lat,longitude:item.center.lon}:null;if(!p)return null;
-        const tags=item.tags||{},kind=tags.aeroway?'Aeródromo/heliponto':tags.power==='line'?'Linha elétrica':tags.amenity==='hospital'?'Hospital':'Outro';
-        return {id:item.type+'/'+item.id,name:tags.name||tags['name:pt']||kind,kind,distance:geoDistance({latitude:lat,longitude:lon},p),latitude:p.latitude,longitude:p.longitude,source:'OpenStreetMap'};
-      }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,100);
-      proximityLayers.forEach(layer=>proximityMap?.removeLayer(layer));proximityLayers=[];
-      proximityResults.forEach(item=>{const marker=L.circleMarker([item.latitude,item.longitude],{radius:6,weight:2}).addTo(proximityMap).bindPopup('<strong>'+escapeMapText(item.name)+'</strong><br>'+item.kind+'<br>'+Math.round(item.distance)+' m');proximityLayers.push(marker);});
-      output.replaceChildren();
-      if(!proximityResults.length){output.textContent='Nenhum elemento correspondente foi retornado neste raio. Isso não comprova ausência de obstáculos ou restrições.';}
-      proximityResults.slice(0,50).forEach(item=>{const row=document.createElement('div');row.className='window-result';const title=document.createElement('strong');title.textContent=proximityIcon(item.kind)+' '+item.name;const detail=document.createElement('span');detail.textContent=item.kind+' • '+Math.round(item.distance)+' m do ponto • '+item.latitude.toFixed(5)+', '+item.longitude.toFixed(5)+' • '+item.source;row.append(title,detail);output.append(row);});
-      setText('proximity-status',proximityResults.length+' elemento(s) retornado(s), ordenados por distância. Exibindo até 50 na lista.');
-    }catch(error){setText('proximity-status','Consulta indisponível: '+error.message);output.textContent='Não foi possível consultar o serviço cartográfico. Tente novamente mais tarde. A falha não significa ausência de elementos próximos.';}
+    const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+    const failures=[];
+    for(const endpoint of endpoints){
+      try{
+        const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),32000);
+        let response;
+        try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal:controller.signal});}
+        finally{clearTimeout(timeout);}
+        if(!response.ok)throw new Error('HTTP '+response.status);
+        const data=await response.json();
+        const items=(data.elements||[]).map(item=>{
+          const p=item.lat&&item.lon?{latitude:item.lat,longitude:item.lon}:item.center?{latitude:item.center.lat,longitude:item.center.lon}:null;if(!p)return null;
+          const tags=item.tags||{},kind=tags.aeroway?'Aeródromo/heliponto':tags.power==='line'?'Linha elétrica':tags.amenity==='hospital'?'Hospital':'Outro';
+          return {id:item.type+'/'+item.id,name:tags.name||tags['name:pt']||kind,kind,distance:geoDistance({latitude:lat,longitude:lon},p),latitude:p.latitude,longitude:p.longitude,source:'OpenStreetMap'};
+        }).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,100);
+        const savedAt=Date.now(),cache=store.get('proximity-cache').filter(entry=>!(entry.radius===radius&&Math.abs(entry.latitude-lat)<0.0005&&Math.abs(entry.longitude-lon)<0.0005));
+        cache.unshift({...proximityCacheKey(radius,lat,lon),savedAt,items});store.set('proximity-cache',cache.slice(0,20));
+        renderProximityResults(items,'Fonte consultada: '+new URL(endpoint).hostname+'.');
+        return;
+      }catch(error){failures.push(new URL(endpoint).hostname+': '+(error.name==='AbortError'?'tempo esgotado':error.message));}
+    }
+    const stale=getProximityCache(radius,lat,lon,7*24*60*60*1000);
+    if(stale){renderProximityResults(stale.items,'Serviços temporariamente indisponíveis. Exibindo cache local de '+new Date(stale.savedAt).toLocaleString('pt-BR')+'. Dados podem estar desatualizados.');return;}
+    setText('proximity-status','Consulta indisponível nas instâncias públicas consultadas.');
+    output.textContent='As instâncias Overpass estão limitando ou não responderam. Aguarde alguns minutos e tente novamente. Nenhum resultado foi inferido a partir da falha.';
   };
   const escapeMapText=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   document.getElementById('proximity-search')?.addEventListener('click',searchProximity);
