@@ -20,6 +20,59 @@
   const formatNumber = (value, digits = 0) =>
     Number.isFinite(Number(value)) ? Number(value).toFixed(digits).replace('.', ',') : '--';
 
+  let lastPositionAccuracy = null;
+
+  const renderPositionAccuracy = (accuracy) => {
+    if (!Number.isFinite(accuracy) || accuracy <= 0) {
+      setText('position-accuracy', 'N/D');
+      setText('position-detail', 'Precisão não informada pelo dispositivo');
+      return;
+    }
+    lastPositionAccuracy = accuracy;
+    setText('position-accuracy', '±' + formatNumber(accuracy, 0) + ' m');
+    setText('position-detail', 'Precisão reportada pelo navegador, não mede C/N0 ou bloqueio');
+  };
+
+  const renderKp = async () => {
+    const valueTargets = ['kp-tile-value', 'kp-value'];
+    const detailTargets = ['kp-tile-detail', 'kp-description'];
+    try {
+      const response = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json', {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      if (!response.ok) throw new Error('NOAA SWPC HTTP ' + response.status);
+      const payload = await response.json();
+      let records = [];
+      if (Array.isArray(payload) && Array.isArray(payload[0])) {
+        const headers = payload[0];
+        records = payload.slice(1).map((row) => Object.fromEntries(headers.map((key, index) => [key, row[index]])));
+      } else if (Array.isArray(payload)) {
+        records = payload;
+      }
+      const latest = records.map((item) => ({
+        time: item.time_tag || item.time || item.observedAt,
+        kp: Number(item.Kp ?? item.kp ?? item.KP)
+      })).filter((item) => item.time && Number.isFinite(item.kp))
+        .sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+      if (!latest) throw new Error('A NOAA não retornou um registro Kp válido.');
+      const kp = latest.kp;
+      const kpLabel = formatNumber(kp, 2).replace(/,?0+$/, '').replace(/,$/, '');
+      const state = kp >= 5 ? 'Atividade geomagnética elevada' : 'Sem tempestade geomagnética (Kp < 5)';
+      valueTargets.forEach((id) => setText(id, kpLabel));
+      detailTargets.forEach((id) => setText(id, state));
+      setText('kp-updated', 'Período iniciado em ' + new Intl.DateTimeFormat('pt-BR', {
+        dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC'
+      }).format(new Date(latest.time + (latest.time.endsWith('Z') ? '' : 'Z'))) + ' UTC');
+      const tile = document.querySelector('.tile-kp .tile-value');
+      if (tile) tile.dataset.level = kp >= 5 ? 'elevated' : 'quiet';
+    } catch (error) {
+      valueTargets.forEach((id) => setText(id, 'N/D'));
+      detailTargets.forEach((id) => setText(id, 'Dados NOAA indisponíveis'));
+      setText('kp-updated', 'Não foi possível atualizar o índice geomagnético.');
+    }
+  };
+
   const savedTheme = localStorage.getItem('zevron-flight-theme');
   if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
   const themeButton = document.getElementById('theme-toggle');
