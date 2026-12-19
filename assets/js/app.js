@@ -123,23 +123,28 @@
       sidebar.classList.remove('open');
     }
   });
-  const dashboardView = document.getElementById('dashboard-view');
-  const missionView = document.getElementById('mission-view');
-  const showSection = (section) => {
-    const missions = section === 'missions';
-    dashboardView.hidden = missions;
-    missionView.hidden = !missions;
-    document.querySelectorAll('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.section === section));
-    const title = document.querySelector('.breadcrumb strong');
-    if (title) title.textContent = missions ? 'Planejamento de missão' : 'Condições de voo';
-    if (window.innerWidth <= 820) sidebar.classList.remove('open');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const sectionViews = {
+    dashboard: document.getElementById('dashboard-view'),
+    missions: document.getElementById('mission-view'),
+    weather: document.getElementById('weather-view'),
+    airspace: document.getElementById('airspace-view'),
+    fleet: document.getElementById('fleet-view'),
+    logbook: document.getElementById('logbook-view')
   };
-  document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => {
-    if (button.dataset.section === 'missions' || button.dataset.section === 'dashboard') showSection(button.dataset.section);
-    else showToast('Este módulo será desenvolvido em uma próxima etapa.');
-  }));
-  document.getElementById('mission-back')?.addEventListener('click', () => showSection('dashboard'));
+  let missionMap=null, airspaceMap=null, missionPolygon=null, missionMarkers=[], drawingMission=false, missionVertices=[];
+  const showSection = (section) => {
+    Object.entries(sectionViews).forEach(([key,view])=>{if(view)view.hidden=key!==section;});
+    document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.dataset.section===section));
+    const labels={dashboard:'Condições de voo',missions:'Planejamento de missão',weather:'Meteorologia',airspace:'Mapa operacional',fleet:'Minha frota',logbook:'Diário de voo'};
+    const title=document.querySelector('.breadcrumb strong');if(title)title.textContent=labels[section]||'Operações';
+    if(window.innerWidth<=820)sidebar.classList.remove('open');
+    if(section==='missions')initMissionMap();
+    if(section==='airspace')initAirspaceMap();
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+  document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>showSection(button.dataset.section)));
+  document.getElementById('mission-back')?.addEventListener('click',()=>showSection('dashboard'));
+
 
   const weatherCode = (code) => {
     if (code === 0) return ['☀', 'Céu limpo'];
@@ -422,110 +427,6 @@
       label.textContent = 'Localização atualizada';
       setText('weather-location', 'Buscando previsão para sua localização...');
     
-  // Planejador de missão em grade, com estimativas transparentes e parâmetros editáveis.
-  let latestMissionPlan = null;
-  const missionInputIds = ['mission-name','mission-length','mission-width','mission-altitude','mission-speed','mission-spacing','mission-photo-interval','mission-battery','mission-reserve'];
-  const missionNumber = (id) => Number(document.getElementById(id)?.value);
-  const fmtMission = (value, digits = 0) => Number(value).toLocaleString('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
-  const calculateMission = () => {
-    const length=missionNumber('mission-length'), width=missionNumber('mission-width');
-    const altitude=missionNumber('mission-altitude'), speed=missionNumber('mission-speed');
-    const spacing=missionNumber('mission-spacing'), interval=missionNumber('mission-photo-interval');
-    const battery=missionNumber('mission-battery'), reserve=missionNumber('mission-reserve');
-    const values=[length,width,altitude,speed,spacing,interval,battery,reserve];
-    if(values.some(v=>!Number.isFinite(v)||v<=0)||reserve<10||reserve>60||speed>54||altitude>500){
-      showToast('Revise os parâmetros. Todos devem ser positivos e respeitar os limites dos campos.');
-      return null;
-    }
-    const lines=Math.ceil(width/spacing);
-    const straightDistance=lines*length;
-    const connectors=Math.max(0,lines-1)*spacing;
-    const routeDistance=(straightDistance+connectors)*1.10;
-    const speedMps=speed/3.6;
-    const duration=routeDistance/speedMps/60;
-    const usableBattery=battery*(1-reserve/100);
-    const photos=Math.ceil(routeDistance/(speedMps*interval))+lines;
-    const area=length*width;
-    const margin=usableBattery-duration;
-    const plan={
-      name:document.getElementById('mission-name').value.trim()||'Missão sem título',
-      createdAt:new Date().toISOString(),
-      dimensions:{length,width,area},
-      flight:{altitude,speed,spacing,lines,estimatedDistanceMeters:routeDistance,estimatedDurationMinutes:duration},
-      capture:{photoIntervalSeconds:interval,estimatedPhotos:photos},
-      battery:{nominalMinutes:battery,reservePercent:reserve,usableMinutes:usableBattery,estimatedMarginMinutes:margin},
-      assumptions:['Percurso em linhas paralelas com conectores entre linhas.','Acréscimo de 10% para manobras, sem modelar geometria real.','Não inclui deslocamento até a área, subida, descida, pouso ou retorno ao ponto de origem.']
-    };
-    latestMissionPlan=plan;
-    document.getElementById('mission-result-title').textContent=plan.name;
-    document.getElementById('mission-result-subtitle').textContent=fmtMission(length)+' × '+fmtMission(width)+' m • altura informada '+fmtMission(altitude)+' m';
-    document.getElementById('mission-area').textContent=fmtMission(area);
-    document.getElementById('mission-distance').textContent=fmtMission(routeDistance);
-    document.getElementById('mission-duration').textContent=fmtMission(duration,1);
-    document.getElementById('mission-photos').textContent=fmtMission(photos);
-    document.getElementById('mission-lines').textContent=fmtMission(lines);
-    document.getElementById('mission-usable').textContent=fmtMission(usableBattery,1);
-    const status=document.getElementById('mission-status');
-    status.className='mission-status '+(margin<0?'adverse':margin<usableBattery*.2?'attention':'favorable');
-    const heading=status.querySelector('strong'), detail=status.querySelector('span');
-    if(margin<0){heading.textContent='Tempo estimado excede a bateria útil';detail.textContent='A estimativa ultrapassa o tempo disponível após a reserva configurada. Redimensione a missão ou reveja os parâmetros.';}
-    else if(margin<usableBattery*.2){heading.textContent='Margem de bateria limitada';detail.textContent='A folga estimada é pequena. Considere reduzir a área ou aumentar a margem de segurança.';}
-    else{heading.textContent='Estimativa dentro da autonomia configurada';detail.textContent='Há margem matemática após a reserva definida, mas isso não garante autonomia real nem retorno seguro.';}
-    document.getElementById('mission-breakdown').textContent='Percurso: '+fmtMission(straightDistance)+' m em linhas + '+fmtMission(connectors)+' m em conectores, com acréscimo de 10% para manobras. Velocidade: '+fmtMission(speed,1)+' km/h. Duração calculada: '+fmtMission(duration,1)+' min. Reserva configurada: '+reserve+'%.';
-    document.getElementById('mission-export').disabled=false;
-    return plan;
-  };
-  const savedMissionKey='zevron-flight-missions-v1';
-  const renderSavedMissions=()=>{
-    const list=document.getElementById('mission-saved-list'); if(!list)return;
-    let items=[];try{items=JSON.parse(localStorage.getItem(savedMissionKey)||'[]');}catch(_){items=[];}
-    list.replaceChildren();
-    if(!items.length){const p=document.createElement('p');p.textContent='Nenhum planejamento salvo.';list.append(p);return;}
-    items.forEach((item,index)=>{
-      const row=document.createElement('div');row.className='saved-mission-row';
-      const copy=document.createElement('div');const strong=document.createElement('strong');strong.textContent=item.name;
-      const small=document.createElement('small');small.textContent=new Date(item.createdAt).toLocaleString('pt-BR')+' • '+fmtMission(item.dimensions.area)+' m² • '+fmtMission(item.flight.estimatedDurationMinutes,1)+' min';
-      copy.append(strong,small);
-      const load=document.createElement('button');load.className='secondary-button';load.textContent='Carregar';load.addEventListener('click',()=>{
-        const f=item.dimensions, flight=item.flight, capture=item.capture, battery=item.battery;
-        const values={'mission-name':item.name,'mission-length':f.length,'mission-width':f.width,'mission-altitude':flight.altitude,'mission-speed':flight.speed,'mission-spacing':flight.spacing,'mission-photo-interval':capture.photoIntervalSeconds,'mission-battery':battery.nominalMinutes,'mission-reserve':battery.reservePercent};
-        Object.entries(values).forEach(([id,value])=>document.getElementById(id).value=value);
-        calculateMission();showToast('Planejamento carregado.');
-      });
-      const remove=document.createElement('button');remove.className='secondary-button';remove.textContent='Excluir';remove.addEventListener('click',()=>{
-        items.splice(index,1);localStorage.setItem(savedMissionKey,JSON.stringify(items));renderSavedMissions();
-      });
-      row.append(copy,load,remove);list.append(row);
-    });
-  };
-  document.getElementById('mission-calculate')?.addEventListener('click',calculateMission);
-  document.getElementById('mission-save')?.addEventListener('click',()=>{
-    const plan=calculateMission();if(!plan)return;
-    let items=[];try{items=JSON.parse(localStorage.getItem(savedMissionKey)||'[]');}catch(_){items=[];}
-    items.unshift(plan);items=items.slice(0,20);
-    try{localStorage.setItem(savedMissionKey,JSON.stringify(items));renderSavedMissions();showToast('Planejamento salvo neste dispositivo.');}
-    catch(_){showToast('Não foi possível salvar. O armazenamento local pode estar cheio ou bloqueado.');}
-  });
-  document.getElementById('mission-export')?.addEventListener('click',()=>{
-    if(!latestMissionPlan)return;
-    const blob=new Blob([JSON.stringify(latestMissionPlan,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);const link=document.createElement('a');
-    link.href=url;link.download='zevron-missao-'+new Date().toISOString().slice(0,10)+'.json';
-    document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
-  });
-  document.getElementById('mission-clear')?.addEventListener('click',()=>{
-    missionInputIds.forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-    latestMissionPlan=null;
-    ['mission-area','mission-distance','mission-duration','mission-photos','mission-lines','mission-usable'].forEach(id=>setText(id,'--'));
-    setText('mission-result-title','Aguardando parâmetros');setText('mission-result-subtitle','Preencha os campos para dimensionar a operação.');
-    const status=document.getElementById('mission-status');status.className='mission-status unknown';
-    status.querySelector('strong').textContent='Planejamento não calculado';status.querySelector('span').textContent='O resultado depende dos dados inseridos e não valida a segurança da operação.';
-    document.getElementById('mission-breakdown').textContent='O cálculo considera linhas paralelas, deslocamento entre linhas e acréscimo estimado para manobras.';
-    document.getElementById('mission-export').disabled=true;
-  });
-  renderSavedMissions();
-
-  loadWeather();
     }, (error) => {
       label.textContent = 'Minha localização';
       renderPositionAccuracy(NaN);
@@ -544,6 +445,61 @@
     if (event.target.value !== 'generic') showToast('O cadastro técnico da aeronave será implementado na próxima etapa.');
   });
 
+
+  // Módulos operacionais, armazenamento local sem backend.
+  const store={get(key){try{return JSON.parse(localStorage.getItem('zevron-'+key)||'[]');}catch(_){return[];}},set(key,value){try{localStorage.setItem('zevron-'+key,JSON.stringify(value));return true;}catch(_){showToast('Armazenamento local indisponível ou cheio.');return false;}}};
+  const fmtMission=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  let latestMissionPlan=null;
+  const missionInputIds=['mission-name','mission-length','mission-width','mission-altitude','mission-speed','mission-spacing','mission-photo-interval','mission-battery','mission-reserve'];
+  const missionNumber=id=>Number(document.getElementById(id)?.value);
+  const mapDistance=(a,b)=>{const R=6371000,p1=a[0]*Math.PI/180,p2=b[0]*Math.PI/180,dp=(b[0]-a[0])*Math.PI/180,dl=(b[1]-a[1])*Math.PI/180;const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+  const polygonArea=(points)=>{if(points.length<3)return 0;const lat0=points.reduce((s,p)=>s+p[0],0)/points.length,scale=111320*Math.cos(lat0*Math.PI/180),xy=points.map(p=>[p[1]*scale,p[0]*111320]);let sum=0;for(let i=0;i<xy.length;i++){const a=xy[i],b=xy[(i+1)%xy.length];sum+=a[0]*b[1]-b[0]*a[1];}return Math.abs(sum/2);};
+  const initMissionMap=()=>{
+    const el=document.getElementById('mission-map');if(!el||missionMap||!window.L)return;
+    missionMap=L.map(el).setView([activeLocation.latitude,activeLocation.longitude],15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(missionMap);
+    missionMap.on('click',e=>{if(!drawingMission)return;missionVertices.push([e.latlng.lat,e.latlng.lng]);const marker=L.circleMarker(e.latlng,{radius:5,color:'#32a6ff'}).addTo(missionMap);missionMarkers.push(marker);if(missionPolygon)missionMap.removeLayer(missionPolygon);if(missionVertices.length>=3)missionPolygon=L.polygon(missionVertices,{color:'#32a6ff',fillOpacity:.12}).addTo(missionMap);setText('mission-map-note',missionVertices.length+' vértice(s) adicionados.');});
+    setTimeout(()=>missionMap.invalidateSize(),150);
+  };
+  document.getElementById('map-draw-start')?.addEventListener('click',()=>{initMissionMap();drawingMission=true;missionVertices=[];missionMarkers.forEach(m=>missionMap.removeLayer(m));missionMarkers=[];if(missionPolygon)missionMap.removeLayer(missionPolygon);missionPolygon=null;showToast('Toque no mapa para adicionar os vértices da área.');});
+  document.getElementById('map-draw-finish')?.addEventListener('click',()=>{drawingMission=false;if(missionVertices.length<3){showToast('Adicione pelo menos três pontos para fechar a área.');return;}if(missionPolygon)missionMap.removeLayer(missionPolygon);missionPolygon=L.polygon(missionVertices,{color:'#25b889',fillOpacity:.18}).addTo(missionMap);missionMap.fitBounds(missionPolygon.getBounds());const area=polygonArea(missionVertices);setText('mission-map-note','Área desenhada: aproximadamente '+fmtMission(area)+' m². Ajuste os parâmetros e calcule a missão.');document.getElementById('mission-length').value=Math.max(1,Math.round(Math.sqrt(area)));document.getElementById('mission-width').value=Math.max(1,Math.round(area/Math.max(1,Math.sqrt(area))));});
+  document.getElementById('map-draw-clear')?.addEventListener('click',()=>{drawingMission=false;missionVertices=[];missionMarkers.forEach(m=>missionMap?.removeLayer(m));missionMarkers=[];if(missionPolygon)missionMap.removeLayer(missionPolygon);missionPolygon=null;setText('mission-map-note','Desenho removido.');});
+  const calculateMission=()=>{
+    const length=missionNumber('mission-length'),width=missionNumber('mission-width'),altitude=missionNumber('mission-altitude'),speed=missionNumber('mission-speed'),spacing=missionNumber('mission-spacing'),interval=missionNumber('mission-photo-interval'),battery=missionNumber('mission-battery'),reserve=missionNumber('mission-reserve');
+    if([length,width,altitude,speed,spacing,interval,battery,reserve].some(v=>!Number.isFinite(v)||v<=0)||reserve<10||reserve>60||speed>54||altitude>500){showToast('Revise os parâmetros da missão.');return null;}
+    const lines=Math.ceil(width/spacing),straight=lines*length,connectors=Math.max(0,lines-1)*spacing,distance=(straight+connectors)*1.10,speedMps=speed/3.6,duration=distance/speedMps/60,usable=battery*(1-reserve/100),photos=Math.ceil(distance/(speedMps*interval))+lines,area=length*width,margin=usable-duration;
+    const plan={name:document.getElementById('mission-name').value.trim()||'Missão sem título',createdAt:new Date().toISOString(),dimensions:{length,width,area},flight:{altitude,speed,spacing,lines,estimatedDistanceMeters:distance,estimatedDurationMinutes:duration},capture:{photoIntervalSeconds:interval,estimatedPhotos:photos},battery:{nominalMinutes:battery,reservePercent:reserve,usableMinutes:usable,estimatedMarginMinutes:margin},assumptions:['Grade retangular aproximada, não rota real de navegação.','10% de acréscimo estimado para manobras.','Não inclui deslocamento, subida, retorno, pouso, vento ou contingência.']};
+    latestMissionPlan=plan;setText('mission-result-title',plan.name);setText('mission-result-subtitle',fmtMission(length)+' × '+fmtMission(width)+' m • altura '+altitude+' m');setText('mission-area',fmtMission(area));setText('mission-distance',fmtMission(distance));setText('mission-duration',fmtMission(duration,1));setText('mission-photos',fmtMission(photos));setText('mission-lines',fmtMission(lines));setText('mission-usable',fmtMission(usable,1));
+    const status=document.getElementById('mission-status');status.className='mission-status '+(margin<0?'adverse':margin<usable*.2?'attention':'favorable');status.querySelector('strong').textContent=margin<0?'Tempo excede a bateria útil':margin<usable*.2?'Margem de bateria limitada':'Estimativa dentro da autonomia configurada';status.querySelector('span').textContent='Margem matemática: '+fmtMission(margin,1)+' min. Não representa garantia de retorno ou autonomia real.';
+    setText('mission-breakdown','Percurso estimado com '+lines+' linhas, '+fmtMission(straight)+' m em linhas e '+fmtMission(connectors)+' m em conectores, mais 10% de manobras. Não inclui deslocamento até a área, subida, descida, pouso ou retorno.');document.getElementById('mission-export').disabled=false;return plan;
+  };
+  const renderMissions=()=>{const list=document.getElementById('mission-saved-list');if(!list)return;const items=store.get('missions');list.replaceChildren();if(!items.length){list.textContent='Nenhum planejamento salvo.';return;}items.forEach((p,i)=>{const row=document.createElement('div');row.className='saved-mission-row';const title=document.createElement('strong');title.textContent=p.name+' • '+fmtMission(p.dimensions.area)+' m²';const load=document.createElement('button');load.className='secondary-button';load.textContent='Carregar';load.onclick=()=>{const f=p.dimensions,v=p.flight,c=p.capture,b=p.battery;const vals={'mission-name':p.name,'mission-length':f.length,'mission-width':f.width,'mission-altitude':v.altitude,'mission-speed':v.speed,'mission-spacing':v.spacing,'mission-photo-interval':c.photoIntervalSeconds,'mission-battery':b.nominalMinutes,'mission-reserve':b.reservePercent};Object.entries(vals).forEach(([id,x])=>document.getElementById(id).value=x);calculateMission();};const del=document.createElement('button');del.className='secondary-button';del.textContent='Excluir';del.onclick=()=>{const a=store.get('missions');a.splice(i,1);store.set('missions',a);renderMissions();};row.append(title,load,del);list.append(row);});};
+  document.getElementById('mission-calculate')?.addEventListener('click',calculateMission);
+  document.getElementById('mission-save')?.addEventListener('click',()=>{const p=calculateMission();if(!p)return;const a=store.get('missions');a.unshift(p);store.set('missions',a.slice(0,30));renderMissions();showToast('Planejamento salvo neste dispositivo.');});
+  document.getElementById('mission-export')?.addEventListener('click',()=>{if(!latestMissionPlan)return;downloadFile('zevron-missao.json',JSON.stringify(latestMissionPlan,null,2),'application/json');});
+  document.getElementById('mission-clear')?.addEventListener('click',()=>{missionInputIds.forEach(id=>{document.getElementById(id).value='';});latestMissionPlan=null;['mission-area','mission-distance','mission-duration','mission-photos','mission-lines','mission-usable'].forEach(id=>setText(id,'--'));setText('mission-result-title','Aguardando parâmetros');document.getElementById('mission-export').disabled=true;});
+  const downloadFile=(name,content,type)=>{const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  renderMissions();
+
+  const evaluateWeatherWindow=()=>{
+    const results=document.getElementById('weather-window-results');if(!lastWeather?.hourly){results.textContent='Previsão indisponível. Atualize as condições de voo.';return;}
+    const minutes=Number(document.getElementById('weather-duration').value),buffer=Number(document.getElementById('weather-buffer').value)||0,needed=Math.ceil((minutes+buffer*2)/60),h=lastWeather.hourly,now=lastWeather.current.time;let start=h.time.findIndex(t=>t>=now);if(start<0)start=0;const windows=[];
+    for(let i=start;i+needed<=Math.min(h.time.length,start+24);i++){const slice=Array.from({length:needed},(_,k)=>i+k),checks=[];slice.forEach(k=>{const w=Number(h.wind_speed_10m?.[k]),g=Number(h.wind_gusts_10m?.[k]),r=Number(h.precipitation_probability?.[k]);if(Number.isFinite(w))checks.push(w<20?0:w<=30?1:2);if(Number.isFinite(g))checks.push(g<30?0:g<=40?1:2);if(Number.isFinite(r))checks.push(r<20?0:r<=50?1:2);});windows.push({time:h.time[i],score:checks.length?Math.max(...checks):3,coverage:checks.length});}
+    results.replaceChildren();windows.sort((a,b)=>a.score-b.score||a.time.localeCompare(b.time)).slice(0,8).forEach((w)=>{const row=document.createElement('div');row.className='window-result '+(w.score===0?'favorable':w.score===1?'attention':'adverse');const strong=document.createElement('strong');strong.textContent=new Date(w.time).toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'});const span=document.createElement('span');span.textContent=(w.score===0?'Menos alertas':w.score===1?'Atenção':'Desfavorável ou dados insuficientes')+' • '+minutes+' min de missão + '+buffer+' min de margem em cada extremidade';row.append(strong,span);results.append(row);});
+    if(!windows.length)results.textContent='Não há dados suficientes para formar janelas contínuas com essa duração.';
+  };
+  document.getElementById('weather-window-calc')?.addEventListener('click',evaluateWeatherWindow);
+
+  const renderFleet=()=>{const list=document.getElementById('fleet-list');if(!list)return;const items=store.get('fleet');list.replaceChildren();if(!items.length){list.textContent='Nenhuma aeronave cadastrada.';return;}items.forEach((f,i)=>{const row=document.createElement('div');row.className='window-result';const title=document.createElement('strong');title.textContent=f.name+' ('+f.maker+')';const detail=document.createElement('span');detail.textContent='Autonomia observada: '+f.endurance+' min • '+(f.serial||'Sem identificação')+' • '+(f.maintenance||'Sem observações');const del=document.createElement('button');del.className='secondary-button';del.textContent='Excluir';del.onclick=()=>{const a=store.get('fleet');a.splice(i,1);store.set('fleet',a);renderFleet();};row.append(title,detail,del);list.append(row);});};
+  document.getElementById('fleet-add')?.addEventListener('click',()=>{const name=document.getElementById('fleet-name').value.trim(),maker=document.getElementById('fleet-maker').value.trim(),endurance=Number(document.getElementById('fleet-endurance').value);if(!name||!maker||!Number.isFinite(endurance)||endurance<=0){showToast('Informe modelo, fabricante e autonomia válida.');return;}const a=store.get('fleet');a.push({name,maker,endurance,serial:document.getElementById('fleet-serial').value.trim(),maintenance:document.getElementById('fleet-maintenance').value.trim(),createdAt:new Date().toISOString()});store.set('fleet',a);renderFleet();showToast('Aeronave cadastrada localmente.');});
+  renderFleet();
+  const renderLog=()=>{const list=document.getElementById('log-list');if(!list)return;const a=store.get('logbook');list.replaceChildren();if(!a.length){list.textContent='Nenhum voo registrado.';return;}a.slice().reverse().forEach(item=>{const row=document.createElement('div');row.className='window-result';const strong=document.createElement('strong');strong.textContent=item.date+' • '+item.aircraft+' • '+item.duration+' min';const span=document.createElement('span');span.textContent=item.location+' • '+item.notes;row.append(strong,span);list.append(row);});};
+  document.getElementById('log-add')?.addEventListener('click',()=>{const date=document.getElementById('log-date').value,aircraft=document.getElementById('log-aircraft').value.trim(),duration=Number(document.getElementById('log-duration').value);if(!date||!aircraft||!duration||duration<1){showToast('Informe data, aeronave e duração.');return;}const a=store.get('logbook');a.push({date,aircraft,duration,location:document.getElementById('log-location').value.trim(),notes:document.getElementById('log-notes').value.trim()});store.set('logbook',a);renderLog();showToast('Voo registrado.');});
+  document.getElementById('log-export')?.addEventListener('click',()=>{const a=store.get('logbook');const cols=['date','aircraft','duration','location','notes'];const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';downloadFile('zevron-diario-de-voo.csv',[cols.join(';'),...a.map(row=>cols.map(c=>quote(row[c])).join(';'))].join('\r\n'),'text/csv;charset=utf-8');});
+  renderLog();
+  const initAirspaceMap=()=>{const el=document.getElementById('airspace-map');if(!el||airspaceMap||!window.L)return;airspaceMap=L.map(el).setView([activeLocation.latitude,activeLocation.longitude],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(airspaceMap);L.marker([activeLocation.latitude,activeLocation.longitude]).addTo(airspaceMap).bindPopup('Local de referência, não é análise de espaço aéreo.');setTimeout(()=>airspaceMap.invalidateSize(),150);};
+
+  renderKp();
   loadWeather();
   setInterval(loadWeather, 15 * 60 * 1000);
 
