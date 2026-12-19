@@ -28,3 +28,7 @@
 @media(max-width:900px){.window-timeline{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:520px){.window-panel{padding:13px}.window-timeline{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.window-hour{padding:9px 3px}.window-hour time{font-size:8px}.window-hour strong{font-size:12px}.window-hour small{font-size:7px}.window-state{font-size:6px;padding:4px}.window-legend{gap:8px}}
 \n/* Indicadores GNSS e clima espacial */\n.tile-kp .tile-value{color:var(--cyan)}.tile-kp .tile-value[data-level="elevated"]{color:var(--amber)}.tile-gnss .tile-value,.tile-block .tile-value{font-size:clamp(14px,1.7vw,21px)}.kp-updated{display:block;margin-top:7px;font-size:8px;color:var(--muted)}\n
+/* Classificação indicativa da precisão posicional do navegador */
+.tile-block .tile-value[data-level="high"]{color:var(--green)}
+.tile-block .tile-value[data-level="moderate"]{color:var(--amber)}
+.tile-block .tile-value[data-level="low"]{color:var(--red)}
