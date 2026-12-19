@@ -203,9 +203,7 @@
     }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
   });
 
-  document.getElementById('fleet-button').addEventListener('click', () =>
-    showToast('O cadastro de drones será implementado na próxima etapa.'));
-  document.getElementById('fleet-config-button')?.addEventListener('click', () =>
+    document.getElementById('fleet-config-button')?.addEventListener('click', () =>
     showToast('O cadastro de drones será implementado na próxima etapa.'));
   document.getElementById('drone-select').addEventListener('change', (event) => {
     if (event.target.value !== 'generic') showToast('O cadastro técnico da aeronave será implementado na próxima etapa.');
