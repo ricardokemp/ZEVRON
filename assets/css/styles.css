@@ -226,3 +226,76 @@
 .proximity-data-tools .secondary-button{margin:0!important}
 .proximity-data-tools .map-note{flex:1 1 100%;margin:0}
 @media(max-width:600px){.proximity-data-tools>*{width:100%;text-align:center}.proximity-data-tools .map-note{text-align:left}}
+
+/* Acessibilidade visual: tipografia ampliada em toda a plataforma */
+body{font-size:16px}
+.nav-item{font-size:14px}
+.nav-soon{font-size:10px}
+.workspace-label,.card-label,.eyebrow{font-size:11px}
+.brand-copy small{font-size:10px}
+.free-card strong{font-size:12px}
+.free-card small{font-size:11px}
+.sidebar-footer{font-size:10px}
+.sidebar-footer span{font-size:9px}
+.breadcrumb{font-size:13px}
+.local-time{font-size:13px}
+.subheading{font-size:14px;line-height:1.55}
+.notice-bar p{font-size:13px;line-height:1.6}
+.demo-tag,.forecast-note{font-size:10px}
+.section-heading p{font-size:12px;line-height:1.5}
+.location-button,.date-chip{font-size:12px}
+.score-ring small{font-size:9px}
+.pill{font-size:10px}
+.score-copy h3{font-size:14px}
+.score-copy p{font-size:12px;line-height:1.6}
+.card-footnote{font-size:11px;line-height:1.6}
+.metric-caption,.metric-bottom{font-size:11px}
+.metric-bottom strong{font-size:12px}
+.card-header p{font-size:12px;line-height:1.5}
+.card-header h3{font-size:16px}
+.alt-row>span{font-size:11px}
+.alt-row strong{font-size:12px}
+.chart-legend span{font-size:10px}
+.chart-legend small{font-size:9px}
+.field-label{font-size:11px}
+.select-field,.secondary-button{font-size:12px}
+.drone-empty strong{font-size:12px}
+.drone-empty p{font-size:11px;line-height:1.6}
+.hourly-list small{font-size:10px}
+.solar-value span{font-size:11px}
+.kp-labels,.solar-disclaimer{font-size:10px;line-height:1.6}
+.page-footer{font-size:9px;line-height:1.5}
+.toast{font-size:13px}
+.module-card p,.map-note{font-size:13px;line-height:1.65}
+.module-links a{font-size:12px}
+.window-result strong{font-size:14px}
+.window-result span{font-size:12px;line-height:1.6}
+.module-card label{font-size:12px}
+.module-card textarea,.module-card input{font-size:14px}
+.airspace-warning{font-size:13px;line-height:1.7}
+.airspace-source-card p{font-size:13px;line-height:1.65}
+.airspace-source-card a,.airspace-help-links a{font-size:12px}
+.airspace-source-card small,.source-kicker{font-size:10px;line-height:1.6}
+.airspace-checklist strong{font-size:13px}
+.airspace-checklist small,.airspace-check-footer span{font-size:12px;line-height:1.6}
+.advanced-weather-grid small{font-size:10px}
+.advanced-weather-grid span{font-size:12px;line-height:1.5}
+.proximity-radius-label{font-size:12px}
+.mission-status strong{font-size:13px}
+.mission-status span,.mission-breakdown,.mission-footnote{font-size:12px;line-height:1.65}
+.mission-saved-list>p{font-size:12px}
+.saved-mission-row strong{font-size:13px}
+.saved-mission-row small{font-size:11px}
+@media(max-width:600px){
+ body{font-size:15px}
+ .nav-item{font-size:14px}
+ .subheading{font-size:13px}
+ .notice-bar p{font-size:12px}
+ .section-heading p{font-size:12px}
+ .score-copy h3{font-size:13px}
+ .score-copy p{font-size:11px}
+ .card-footnote{font-size:10px}
+ .module-card p,.map-note,.window-result span{font-size:12px}
+ .airspace-warning,.airspace-source-card p{font-size:12px}
+ .airspace-checklist small{font-size:11px}
+}
