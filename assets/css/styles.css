@@ -174,3 +174,9 @@
 .module-card .primary-button,.module-card .secondary-button{margin-top:12px}
 :root[data-theme="light"] .module-card input,:root[data-theme="light"] .module-card textarea{background:#fff;color:#142235;border-color:#bdc9d7}
 @media(max-width:650px){.leaflet-map{height:290px}.mission-map-card{padding:11px}.map-tools .secondary-button{flex:1}}
+
+/* Marcador de posição atual em formato de drone */
+.zevron-drone-marker{background:transparent;border:0}
+.drone-marker-halo{display:grid;place-items:center;width:52px;height:52px;border:2px solid #fff;border-radius:50%;background:#087e89;color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.38),0 0 0 5px rgba(8,126,137,.2)}
+.drone-marker-halo svg{display:block;width:34px;height:34px}
+#airspace-locate-button{margin-top:0}
