@@ -32,3 +32,101 @@
 .tile-block .tile-value[data-level="high"]{color:var(--green)}
 .tile-block .tile-value[data-level="moderate"]{color:var(--amber)}
 .tile-block .tile-value[data-level="low"]{color:var(--red)}
+
+
+/* Tema claro: contraste reforçado e superfícies claramente diferenciadas */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#e9eef4;
+  --sidebar:#ffffff;
+  --panel:#ffffff;
+  --panel-2:#edf2f7;
+  --line:#c7d2df;
+  --text:#142235;
+  --muted:#526276;
+  --soft:#35475c;
+  --blue:#075fb8;
+  --cyan:#087e89;
+  --green:#08784f;
+  --amber:#875000;
+  --red:#b42332;
+  --shadow:0 5px 16px rgba(25,45,70,.09);
+}
+:root[data-theme="light"] body{background:var(--bg);color:var(--text)}
+:root[data-theme="light"] .sidebar,
+:root[data-theme="light"] .topbar{background:#fff}
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .forecast-tile,
+:root[data-theme="light"] .location-strip,
+:root[data-theme="light"] .icon-button{background:#fff;border-color:#c7d2df;box-shadow:0 3px 12px rgba(25,45,70,.06)}
+:root[data-theme="light"] .forecast-tiles .tile-weather{background:#e7f3f5}
+:root[data-theme="light"] .forecast-tiles .tile-sun,
+:root[data-theme="light"] .forecast-tiles .tile-temp{background:#fff3dc}
+:root[data-theme="light"] .forecast-tiles .tile-wind,
+:root[data-theme="light"] .forecast-tiles .tile-gust,
+:root[data-theme="light"] .forecast-tiles .tile-direction{background:#e5f3ed}
+:root[data-theme="light"] .forecast-tiles .tile-rain,
+:root[data-theme="light"] .forecast-tiles .tile-cloud,
+:root[data-theme="light"] .forecast-tiles .tile-visibility{background:#e8f0fb}
+:root[data-theme="light"] .tile-label,
+:root[data-theme="light"] .forecast-tile small,
+:root[data-theme="light"] .dashboard-meta,
+:root[data-theme="light"] .section-heading p,
+:root[data-theme="light"] .subheading,
+:root[data-theme="light"] .card-header p,
+:root[data-theme="light"] .assessment-header p,
+:root[data-theme="light"] .window-header p,
+:root[data-theme="light"] .assessment-finding span:last-child,
+:root[data-theme="light"] .assessment-footnote,
+:root[data-theme="light"] .window-disclaimer,
+:root[data-theme="light"] .window-hour small,
+:root[data-theme="light"] .window-hour time,
+:root[data-theme="light"] .summary-side p,
+:root[data-theme="light"] .summary-title p,
+:root[data-theme="light"] .location-main small,
+:root[data-theme="light"] .page-footer{color:#526276}
+:root[data-theme="light"] .tile-value,
+:root[data-theme="light"] .metric-value,
+:root[data-theme="light"] .summary-temp strong,
+:root[data-theme="light"] .summary-title h2,
+:root[data-theme="light"] .window-hour strong,
+:root[data-theme="light"] .assessment-summary strong{color:#142235}
+:root[data-theme="light"] .tile-temp .tile-value{color:#875000}
+:root[data-theme="light"] .tile-wind .tile-value,
+:root[data-theme="light"] .tile-gust .tile-value,
+:root[data-theme="light"] .tile-direction .tile-value{color:#087e89}
+:root[data-theme="light"] .tile-rain .tile-value{color:#075fb8}
+:root[data-theme="light"] .tile-gnss .tile-value,
+:root[data-theme="light"] .tile-kp .tile-value,
+:root[data-theme="light"] .tile-block .tile-value{color:#35475c}
+:root[data-theme="light"] .nav-item{color:#35475c}
+:root[data-theme="light"] .nav-item:hover,
+:root[data-theme="light"] .nav-item.active{background:#eaf2fb}
+:root[data-theme="light"] .free-card,
+:root[data-theme="light"] .assessment-summary,
+:root[data-theme="light"] .window-overview,
+:root[data-theme="light"] .summary-side{background:#edf2f7}
+:root[data-theme="light"] .select-field,
+:root[data-theme="light"] .unit-select,
+:root[data-theme="light"] .secondary-button,
+:root[data-theme="light"] .location-button{background:#f7f9fc;color:#26384d;border-color:#bdc9d7}
+:root[data-theme="light"] .select-field option{background:#fff;color:#142235}
+:root[data-theme="light"] .assessment-badge.assessment-unknown,
+:root[data-theme="light"] .window-state.unknown{background:#e6ebf1;color:#46566a}
+:root[data-theme="light"] .assessment-badge.assessment-favorable,
+:root[data-theme="light"] .window-state.favorable{background:#dff3e9;color:#08633f}
+:root[data-theme="light"] .assessment-badge.assessment-attention,
+:root[data-theme="light"] .window-state.attention{background:#fff0d4;color:#805000}
+:root[data-theme="light"] .assessment-badge.assessment-adverse,
+:root[data-theme="light"] .window-state.adverse{background:#fde5e7;color:#a51f2d}
+:root[data-theme="light"] .assessment-status strong{color:#805000}
+:root[data-theme="light"] .flight-alert{background:#fff4dc;border-color:#e2c17e}
+:root[data-theme="light"] .flight-alert strong{color:#805000}
+:root[data-theme="light"] .flight-alert>span:last-child{color:#46566a}
+:root[data-theme="light"] .alert-symbol{color:#fff;background:#875000}
+:root[data-theme="light"] .window-hour{background:#fff;border-color:#c7d2df}
+:root[data-theme="light"] .window-hour.is-lowest{background:#e4f3f3;border-color:#087e89}
+:root[data-theme="light"] .assessment-finding{background:#fff;border-color:#c7d2df}
+:root[data-theme="light"] .icon-button{color:#26384d}
+:root[data-theme="light"] .toast{background:#142235;color:#fff}
+:root[data-theme="light"] :focus-visible{outline:2px solid #075fb8;outline-offset:2px}
