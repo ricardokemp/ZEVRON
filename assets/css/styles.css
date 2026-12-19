@@ -207,3 +207,16 @@
 :root[data-theme="light"] .airspace-checklist label{background:#f2f5f9;border-color:#c7d2df}
 @media(max-width:850px){.airspace-source-grid{grid-template-columns:1fr}.airspace-source-card{min-height:0}.airspace-checklist{grid-template-columns:1fr}}
 @media(max-width:600px){.airspace-check-card{padding:13px}.airspace-check-footer{align-items:flex-start;flex-direction:column}.airspace-check-footer button{width:100%}}
+
+/* Meteorologia avançada e análise de proximidade */
+.advanced-weather-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:14px}
+.advanced-weather-grid>div{display:grid;gap:5px;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);min-width:0}
+.advanced-weather-grid small{font-size:8px;letter-spacing:.08em;font-weight:800;color:var(--muted)}
+.advanced-weather-grid strong{font:600 20px 'Space Grotesk';overflow-wrap:anywhere}
+.advanced-weather-grid span{font-size:9px;color:var(--muted)}
+.proximity-radius-label{display:flex;align-items:center;gap:7px;font-size:9px;color:var(--muted);font-weight:700}
+.proximity-radius-label select{min-width:100px}
+#proximity-search{margin-top:0}
+:root[data-theme="light"] .advanced-weather-grid>div{background:#f2f5f9;border-color:#c7d2df}
+@media(max-width:850px){.advanced-weather-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.advanced-weather-grid>div{padding:10px}.advanced-weather-grid strong{font-size:17px}.proximity-radius-label{width:100%;justify-content:space-between}.proximity-radius-label select{flex:1}}
